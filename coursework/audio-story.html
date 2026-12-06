@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Are You Thinking? · Bohdan Cherkai</title>
+<meta name="theme-color" content="#070d18">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#070d18; --ink:#ece7da; --muted:#8e9bb0; --rule:rgba(236,231,218,0.13); --gold:#d2ac62; --mono:"Geist Mono", ui-monospace, Menlo, monospace; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Geist", ui-sans-serif, system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 1.25rem clamp(1.25rem, 4vw, 2.5rem) 4rem; }
+  .wide { max-width: 60rem; }
+  a { color: inherit; text-decoration-color: var(--gold); text-underline-offset: 0.22em; }
+  a:hover { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .back { font-size: 0.9375rem; color: var(--muted); text-decoration: none; }
+  .kicker { margin: 2.5rem 0 0.3rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--gold); }
+  h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; }
+  .lede { margin: 0.8rem 0 0; font-size: 1.1875rem; color: var(--muted); max-width: 40rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0 0; }
+  .btn { display: inline-block; padding: 0.6rem 1rem; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font-weight: 500; font-size: 0.9375rem; border-radius: 3px; }
+  .btn:hover { background: var(--gold); color: var(--bg); }
+  .btn.quiet { border-color: var(--rule); color: var(--ink); }
+  .btn.quiet:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
+  h2 { margin: 3rem 0 0.9rem; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.015em; }
+  h3 { margin: 2rem 0 0.6rem; font-size: 1.0625rem; font-weight: 600; }
+  h4 { margin: 1.5rem 0 0.4rem; font-size: 1rem; font-weight: 600; color: var(--muted); }
+  p { margin: 0 0 1rem; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.2rem; }
+  li { margin: 0.25rem 0; }
+  code { font-family: var(--mono); font-size: 0.85em; color: var(--gold); }
+  pre { font-family: var(--mono); font-size: 0.8125rem; line-height: 1.5; background: rgba(236,231,218,0.04); border: 1px solid var(--rule); padding: 1rem; overflow-x: auto; }
+  blockquote { margin: 0 0 1rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 2px solid var(--gold); color: var(--muted); }
+  .facts { margin: 1.5rem 0 0; display: grid; grid-template-columns: 9rem 1fr; border-top: 1px solid var(--rule); }
+  .facts dt, .facts dd { margin: 0; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  .facts dt { color: var(--muted); font-size: 0.9375rem; }
+  @media (max-width: 32rem) { .facts { grid-template-columns: 1fr; } .facts dt { border-bottom: 0; padding-bottom: 0; } }
+  .table { overflow-x: auto; margin: 0 0 1.25rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--muted); font-weight: 500; }
+  .doc { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  audio { width: 100%; margin: 1.5rem 0 0; }
+  .note { font-size: 0.9375rem; color: var(--muted); }
+  footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#builds">← Bohdan Cherkai</a>
+
+<p class="kicker">Assignment, Nov 12</p>
+<h1>What Are You Thinking?</h1>
+<p class="lede">An original audio story set in 2046. Two people link their minds, then ten, then a million, until everyone on Earth who said yes becomes one being, and it turns to the one person still alone in a single head: you.</p>
+<audio controls preload="metadata" src="what-are-you-thinking.mp3"></audio>
+<div class="actions">
+  <a class="btn quiet" href="what-are-you-thinking-production-record.docx" download>Production record (Word)</a>
+  <a class="btn quiet" href="what-are-you-thinking.mp3" download>Download MP3</a>
+</div>
+<dl class="facts">
+  <dt>Runtime</dt><dd>4:51</dd>
+  <dt>Made with</dt><dd>ElevenLabs Eleven v4: Voice Design for the narrator, text to speech for every draft</dd>
+  <dt>Process</dt><dd>Ten audio drafts, six script versions, and more than 60 prompts, with Claude as writing partner and Codex as an independent critic</dd>
+  <dt>Source</dt><dd>Built from the themes of <em>AI 2041</em>, chapters 3 and 8</dd>
+</dl>
+<div class="doc">
+<p>In 2031, Ada and Sol become the first two people to link their minds completely: every thought, every memory, every secret. They don’t stop there. One recorded log at a time, the link grows to ten minds, then a thousand, then a million, and each step is stranger and more beautiful than the last. Strangers’ childhoods become their own. They feel every death and every birth from the inside. A million of them dream the same impossible city.</p>
+<p>Then, at six o’clock one morning in 2046, everyone on Earth who said yes links at once. In its first second, the new being lives through thousands of years. It remembers every childhood, grieves every human who ever lived, invents thoughts no one has had before, and looks up at the universe to find it is not empty. Then it turns to the one person still alone in a single head, the listener, and asks the question Ada and Sol used to ask each other: <em>“What are you thinking?”</em></p>
+<p>The whole story is told through those logs, narrated by a “we” that keeps getting bigger, with a flat system voice counting the participants until even it falters. It is meant to be beautiful and frightening at the same time.</p>
+<h3>2. Production, prompts and the ten drafts</h3>
+<h3>2.1 How I worked</h3>
+<p>I developed the story in conversation with an AI writing partner (Claude), with a second model (Codex) used as an independent critic. I set the direction and made every creative call; the AI proposed options, drafted, and revised to my notes. The audio was produced in ElevenLabs: Voice Design for the narrator voice, then Text to Speech on the Eleven v4 model for every draft.</p>
+<p>The process ran in four stages:</p>
+<ul>
+<li><strong>Understanding the source.</strong> Studying the themes of <em>AI 2041</em>, focusing on the two assigned chapters.</li>
+<li><strong>Finding the story.</strong> About twenty rounds of pitching, rejecting and redirecting before the premise locked.</li>
+<li><strong>Building the script.</strong> Six script versions, from an eight-minute multi-voice drama to a five-minute single-narrator piece.</li>
+<li><strong>Directing the performance.</strong> Designing the voice, then using v4 audio tags and settings to control pace and emotion across the drafts.</li>
+</ul>
+<p>These are not all of my prompts. Of the more than 60 I wrote, the <strong>key prompts</strong> below are the ones that changed the story or the production: the moments where I rejected a draft, reversed a choice or locked a decision. For each, I note what the AI did in response and what changed as a result. The many prompts in between (asking for options, rewriting single lines, questioning logic, checking timing, reviewing drafts) are not listed. Prompts are quoted from the working sessions, lightly corrected for typos.</p>
+<h3>2.2 Key prompts</h3>
+<h3>Stage 1: Setting up and grounding in the book</h3>
+<p><strong>Key prompt 1.</strong> <em>“Are you able to speak directly to Codex? I want you working together on my project.”</em> - <strong>What the AI did:</strong> Installed the Codex command-line tool and set up a direct channel so Claude could send Codex the project files and get back independent work. - <strong>What changed:</strong> The project had two AI collaborators instead of one, so I could get pitches and critique that weren’t shaped by my main conversation.</p>
+<p><strong>Key prompt 2.</strong> <em>“Chapter 8 and 3.”</em> - <strong>What the AI did:</strong> Claude and Codex each wrote three story pitches from the two assigned chapters, without seeing the other’s. - <strong>What changed:</strong> I started with six distinct directions grounded in “The Job Savior” and “Twin Sparrows.”</p>
+<p><strong>Key prompt 3.</strong> <em>“How do you understand the themes in AI 2041? Give me an explanation in your own words.”</em> - <strong>What the AI did:</strong> Wrote a study brief on all ten stories and an interpretation of the book: Lee’s cautious optimism, the human cost hidden behind optimization, and each chapter’s central question. - <strong>What changed:</strong> Before writing anything, I checked that the story would be built on the book’s real themes, not surface details.</p>
+<p><strong>Key prompt 4.</strong> <em>“This is a speech I gave. Help me base a story on it.”</em> (My AI TED talk: our brains are falling behind the technology we build, and instead of subtracting from our lives, we should upgrade the mind itself.) - <strong>What the AI did:</strong> Paired my thesis with Chapter 8 and wrote “The Last Signature,” a story about an AI job-reallocation system and the one human who must sign its decisions. - <strong>What changed:</strong> My own ideas became part of the story’s DNA.</p>
+<h3>Stage 2: Finding the premise</h3>
+<p><strong>Key prompt 5.</strong> <em>“I don’t get it. What’s your story? Make it cool.”</em> - <strong>What the AI did:</strong> Retold the concept as a plain, dramatic story. - <strong>What changed:</strong> I set a standard for the rest of the process: the story has to be clear and exciting in one telling.</p>
+<p><strong>Key prompt 6.</strong> <em>“Think broader. The theme can come from any of the chapters in the book.”</em> - <strong>What the AI did:</strong> Wrote four new pitches pairing ideas from my talk with different chapters across the book. - <strong>What changed:</strong> The search opened beyond the two chapters.</p>
+<p><strong>Key prompt 7.</strong> <em>“I don’t like any of these. You’re being too rigid by focusing on specifics from my essay. I want you to think more broadly about cognitive enhancement, AI and brain merging, and fundamentally changing how the human brain works by rewriting our biology, emotions, etc.”</em> - <strong>What the AI did:</strong> Stopped illustrating my speech line by line and pitched four bigger ideas, starting with “Merge”: two people in love linking their minds through an AI bridge. - <strong>What changed:</strong> <strong>The turning point.</strong> The story moved from my talking points to my big idea.</p>
+<p><strong>Key prompt 8.</strong> <em>“I LOVE the sentimentality in the first story. You know that episode from Love, Death &amp; Robots, ‘Zima Blue’? Take some inspiration from that and create something cool.”</em> - <strong>What the AI did:</strong> Built an original love story in Zima Blue’s quiet, mythic register: Ada and Sol, the first healthy people to link their brains. - <strong>What changed:</strong> I chose the love story and the tone, and the piece got its title: <em>What Are You Thinking?</em></p>
+<p><strong>Key prompt 9.</strong> <em>“Yes, this is awesome. It’s all about exploring what if humanity decides to merge into one mind, told through a story of a couple. I want some biblical references in here too.”</em> - <strong>What the AI did:</strong> Wrote the first full script (about 1,100 words), with Genesis, Babel and Pentecost as a frame, then sent it to Codex for an independent critique. - <strong>What changed:</strong> The core was locked: <strong>humanity merging into one mind, told through a couple.</strong> → <strong>Draft 1.</strong></p>
+<h3>Stage 3: Pushing the idea to the extreme</h3>
+<p><em>Direction over safety.</em> In early versions the story kept retreating to something small and safe at the end. I pushed it the other way: the ending should be bigger, stranger and more frightening than the beginning, not a return to normal.</p>
+<p><strong>Key prompt 10.</strong> <em>“No, I don’t like this. Why are they unlinking? It should be the opposite: MORE LINKED, LINKED TO THE EXTREME, CHALLENGING HUMAN IMAGINATION OF CLOSENESS. We are not unlinking, we are linking.”</em> - <strong>What the AI did:</strong> Rewrote the arc so every scene moves toward connection instead of away from it. - <strong>What changed:</strong> The story’s direction reversed. → <strong>Draft 2.</strong></p>
+<p><strong>Key prompt 11.</strong> <em>“Too many biblical references. Keep it light and tasteful.”</em> - <strong>What the AI did:</strong> Cut scripture to three light touches and folded in Codex’s critique. - <strong>What changed:</strong> The religious frame became an accent rather than the structure. → <strong>Draft 3.</strong></p>
+<p><strong>Key prompt 12.</strong> <em>“Hmm, I don’t know about this mind-uploading stuff.”</em> - <strong>What the AI did:</strong> Removed Sol living on inside the link after death and offered alternatives. - <strong>What changed:</strong> The story stayed grounded and stayed focused on its real subject: how close people can get.</p>
+<p><strong>Key prompt 13.</strong> <em>“Scrap the biblical stuff. I don’t like the daughter being the narrator; let’s just have the couple. Let’s explore the idea of other people linking into a great community, though.”</em> - <strong>What the AI did:</strong> Rebuilt the story with only Ada and Sol, narrated as one merged “we,” and introduced other people joining the link. - <strong>What changed:</strong> The story found its engine: the “we” keeps growing.</p>
+<p><strong>Key prompt 14.</strong> <em>“‘People want what they have’ is too simple. I want you to further explore the consequences, whatever they are, of linking with others.”</em> - <strong>What the AI did:</strong> Mapped why people would link and what it would cost them: the end of loneliness, shared memories, feelings spreading like weather, experiencing every death and birth. - <strong>What changed:</strong> That became the material for the middle logs.</p>
+<p><strong>Key prompt 15.</strong> <em>“Maybe it doesn’t get averaged. Maybe ALL of the weirdness is preserved. I don’t know.”</em> - <strong>What the AI did:</strong> Laid out three possibilities, from everyone averaged into the middle to every strangeness preserved, and showed how the uncertainty itself could drive the story. - <strong>What changed:</strong> The collective keeps every strangeness, which is why the logs get <em>stranger</em>, not smoother.</p>
+<p><strong>Key prompt 16.</strong> <em>“This is so lame. It should be more like these guys are exploring, pushing to the limit this idea of connection with the entirety of humanity.”</em> - <strong>What the AI did:</strong> Recast Ada and Sol as explorers whose frontier is other people: two minds, then ten, a thousand, a million, everyone. - <strong>What changed:</strong> The protagonists went from worried spouses to explorers.</p>
+<p><strong>Key prompt 17.</strong> <em>“‘Though not every thought’? What do you mean? You are being too conservative. You are trying to average this story and make it ‘normal.’”</em> - <strong>What the AI did:</strong> Removed every limit: they share every thought, memory, dream, secret and shame. - <strong>What changed:</strong> A standing rule for the rest of the project: no hedging.</p>
+<p><strong>Key prompt 18.</strong> <em>“Nah, I don’t like this anymore. This is a grand quest that arrives at something grand, unfathomable, incomprehensible, scary, weird, crazy, new, mind-blowing, mind-expanding.”</em> - <strong>What the AI did:</strong> Wrote a new ending in which all of humanity links and lives through thousands of years in its first second. - <strong>What changed:</strong> <strong>The ending’s purpose was rewritten.</strong> It goes all the way to the edge instead of coming home.</p>
+<h3>Stage 4: Locking the form</h3>
+<p><strong>Key prompt 19.</strong> <em>“YES, THIS IS IT. The story is told through audio logs that this consciousness records. At first it’s pretty normal, but it keeps getting stranger and stranger, beautiful and terrifying at once. Mesmerizing, awe-striking and profound.”</em> - <strong>What the AI did:</strong> Restructured the whole story as six audio logs plus an ending, with a clinical system voice counting the participants. - <strong>What changed:</strong> The form was locked. → <strong>Draft 4.</strong></p>
+<p><strong>Key prompt 20.</strong> <em>“Give me better options. More options of the response.”</em> - <strong>What the AI did:</strong> Wrote over a dozen versions of the couple’s final exchange, grouped by the feeling each leaves. - <strong>What changed:</strong> I compared endings side by side instead of accepting the first one.</p>
+<p><strong>Key prompt 21.</strong> <em>“I don’t fully understand Log 5. Why are they separated?”</em> → <em>“I thought they were already joined.”</em> - <strong>What the AI did:</strong> Confirmed the logic gap and proposed explanations. - <strong>What changed:</strong> It surfaced a contradiction that would have confused listeners.</p>
+<p><strong>Key prompt 22.</strong> <em>“Nah, they never separate; it’s good as is. Let the story end at ‘What are you thinking?’ Play with intonation or something.”</em> - <strong>What the AI did:</strong> Removed the separation and ended the script on the question, with four delivery options (see 3.4). - <strong>What changed:</strong> The final line now carries the whole ending. → <strong>Draft 5.</strong></p>
+<p><strong>Key prompt 23.</strong> <em>“We’re ready to do an audio. Nine minutes is long, though. Can we make this shorter?”</em> - <strong>What the AI did:</strong> Cut the script from about 1,100 spoken words to about 600, keeping the strongest image in each log. - <strong>What changed:</strong> The piece went from about 9 minutes to about 5. → <strong>Draft 6.</strong></p>
+<p><strong>Independent critique.</strong> After Script v1, I had Codex critique it against the assignment and Eleven v4’s limits, without seeing my conversation. Its main note was that v1 read “more like a polished narrated short story than a fully dramatized audio drama.” Several of its notes carried into v3 and pushed the move toward a form built for audio: the logs.</p>
+<h3>2.3 Voice design prompts</h3>
+<p>I designed the narrator in ElevenLabs Voice Design. The prompt went through three versions.</p>
+<p><strong>Version 1: the uncanny narrator.</strong> The first idea was a voice that sounded slightly less than human:</p>
+<p><em>A calm, intimate, androgynous voice, neither clearly male nor female, mid-range in pitch, ageless, somewhere between 30 and 50. Soft and warm, with a slight breathiness, spoken very close to the microphone as if whispering into the listener’s ear. Slow and deliberate pacing, with gentle pauses. Serene and tender, but with a faint uncanny stillness, too calm to be fully human.</em></p>
+<p><strong>My prompt: “It should be an </strong><em><strong>Interstellar</strong></em><strong> vibe, though.”</strong> I wanted the grounded realism and cosmic awe of a mission log, not an eerie AI voice. Version 2:</p>
+<p><em>A deep, quiet, unhurried voice, warm and grave, like a veteran astronaut recording a personal log far from Earth. Gender-ambiguous, low-mid pitch, ageless but weathered, with a gentle, lived-in rasp. Speaks slowly and softly, with long, thoughtful pauses, as if every word carries the weight of time and distance. Calm, tender, quietly awed, and slightly haunted.</em></p>
+<p><strong>My prompt: “It should be more female than male.”</strong> Version 3, the final voice:</p>
+<p><em>A low, warm female voice, quiet and unhurried, like a veteran astronaut recording a personal log far from Earth. Alto range, mature, ageless but slightly weathered, with a soft, gentle huskiness. Speaks slowly and softly, with long, thoughtful </em><em>pauses, as if every word carries the weight of time and distance. Calm, tender, quietly awed, faintly haunted. Intimate and close-miked, with a subtle natural resonance like a voice in a vast, empty space. Clean recording.</em></p>
+<p>The preview line I used to audition voices was from Log 3: <em>“We have died eleven times this year… It isn’t darkness. It’s the room getting bigger… and bigger… until the walls are too far away to find.”</em> It tests calm, eeriness and pacing in one sentence.</p>
+<p>I also wrote a prompt for a separate voice for the clinical log announcements, in the same <em>Interstellar</em> spirit:</p>
+<p><em>A dry, steady, matter-of-fact voice of a spacecraft’s onboard recording system. Male, around 40, mid-low pitch. Precise and unemotional but not robotic… with a slight radio-transmission quality, lightly compressed as if heard through a cockpit speaker.</em></p>
+<p>Because each draft was generated in a single pass, the final piece uses the narrator voice throughout, with the system lines set apart by their flat, clinical tags instead of a separate voice.</p>
+<h3>2.4 Script prompts: directing Eleven v4</h3>
+<p><strong>Format.</strong> My prompt: <em>“The text format should be clean. It should have the [audio effect] stuff, but not numbers or paragraphs and stuff.”</em> From Draft 7 on, the text pasted into ElevenLabs contained only spoken lines and v4 audio tags, with no speaker names, headings or stage directions. Anything that isn’t meant to be spoken risks being read aloud.</p>
+<p><strong>Pacing: the central production problem.</strong> Draft 7 came back too fast. I measured it at about 158 words per minute with no pause longer than 0.7 seconds; my verdict was “too fast, and too rushed.” Eleven v4 has no speed slider, so pace had to be written into the prompt itself. For Draft 8 I kept every word identical and rewrote every tag. The same opening, before and after:</p>
+<p><strong>Draft 7:</strong> [giddy, a little nervous] Okay. Is it recording? [laughs] Sorry. We keep starting the same sentence. That&#x27;s the whole point, isn&#x27;t it. [warm] Two implants. An AI in between, translating. There&#x27;s a delay, eleven milliseconds.</p>
+<p><strong>Draft 8:</strong> [pause] [nervous, giddy, breathless] Okay. Is it recording? [laughs softly] Sorry. We keep starting the same sentence. [smiling] That&#x27;s the whole point, isn&#x27;t it. [pause] [warm, slowly] Two implants. An AI in between, translating. There&#x27;s a delay... eleven milliseconds.</p>
+<p>The rules I followed in the tag rewrite:</p>
+<ul>
+<li><strong>Pauses go where the meaning is.</strong> 41 [pause] and 26 [long pause] tags, placed before punchlines (“…Seventeen.” / “All of them.”), between images (“Blue stone. / Rivers running uphill. / A bell that rings in a color.”), and at every turn between logs. The longest silences are saved for “Hello.” and the final line.</li>
+<li><strong>Short tags.</strong> One to three words each, so the model treats them as direction rather than reading them out.</li>
+<li><strong>The arc lives in the tags.</strong> Log 1 is [nervous, giddy]; Log 3 is [calm, a little too calm]; Log 4 is [dreamy, hypnotic]; Log 5 is [hushed, tender]; Log 6 starts [vast, calm, very close], accelerates through [building, gradually faster] and [faster, ecstatic], then breaks into [slowing, afraid].</li>
+<li><strong>The system voice degrades.</strong> [flat, clinical, unhurried] in every log, then [flat, then faltering] when it tries to log the final joining, then [flat, fragile] for “Elapsed time: one second.”</li>
+</ul>
+<p>Result: Draft 8 ran 35 seconds longer than Draft 7 with the same words, and the logs finally had room to breathe.</p>
+<p><strong>The final line.</strong> I asked for options on how to deliver “What are you thinking?” and considered four:</p>
+<ul>
+<li><strong>Flat and falling, with no question mark:</strong> it already knows the answer.</li>
+<li><strong>Rising and tender:</strong> like a lover asking.</li>
+<li><strong>Narrowing:</strong> billions of voices shrinking to one small human voice on the last word.</li>
+<li><strong>Smeared:</strong> billions saying it a hair out of sync, so it becomes a chord.</li>
+</ul>
+<p>I chose the first, the most unsettling: [whispers, flat, certain] What are you thinking. The script ends on a period, not a question mark, so the model won’t lift the pitch.</p>
+<h3>2.5 Settings</h3>
+<div class="table"><table><tr><th>Setting</th><th>Value</th><th>Why</th></tr><tr><td>Model</td><td>Eleven v4</td><td>Required by the assignment; supports audio tags for emotion and timing.</td></tr><tr><td>Stability</td><td>50</td><td>Balanced: expressive enough for the emotional arc, stable enough that a long single-pass read doesn’t drift. A lower-stability pass (40) was planned for the climax but generated at 50; I kept that draft as-is to protect the character budget for the final.</td></tr><tr><td>Similarity</td><td>75 (Draft 7), 80 (all others)</td><td>Keeps the designed voice consistent across a long generation.</td></tr><tr><td>Generation</td><td>Single pass per draft</td><td>Each draft is one continuous take, so the pacing heard is entirely the result of the script’s tags.</td></tr><tr><td>Budget</td><td>18,654 characters remaining after Draft 2</td><td>Drafts 3–6 and 9 were produced as excerpts so the final could be generated at full length.</td></tr></table></div>
+<h3>2.6 The ten drafts</h3>
+<p>Drafts 1–6 trace the script’s versions; drafts 7–10 are performance passes on the final script. All on Eleven v4; settings are stability / similarity. Drafts marked <em>excerpt</em> cover only the scenes that defined that version, to save character budget for the final.</p>
+<ul>
+<li><strong>Draft 1 · Story v1 · 7:51 · 50/80.</strong> First full script: the daughter narrates, the couple unlink for Sol’s last night, Biblical frame.</li>
+<li><strong>Draft 2 · Story v2 · 6:00 · 50/80.</strong> Direction reversed: the couple go further into the link; Sol lives on inside it.</li>
+<li><strong>Draft 3 · Story v3 (excerpt) · 2:31 · 50/80.</strong> Scripture cut to three light touches. Opening, Babel line, dawn ending.</li>
+<li><strong>Draft 4 · Logs v1 (excerpt) · 2:15 · 50/80.</strong> New form: audio logs recorded by the consciousness. Log 1 and the Log 5 separation.</li>
+<li><strong>Draft 5 · Logs v2 (excerpt) · 2:46 · 50/80.</strong> Ada and Sol never separate; ends on the question. Logs 5–6.</li>
+<li><strong>Draft 6 · Short cut (excerpt) · 2:26 · 50/80.</strong> Cut from ~9 to ~5 minutes. Logs 1–4.</li>
+<li><strong>Draft 7 · Clean script · 4:07 · 50/75.</strong> Full short script as clean text. Too fast: ~158 wpm, no pause over 0.7 s.</li>
+<li><strong>Draft 8 · Pacing tags · 4:42 · 50/80.</strong> Same words, every tag rewritten for pace. 35 s longer; the logs breathe.</li>
+<li><strong>Draft 9 · Climax pass (excerpt) · 2:11 · 50/80.</strong> Logs 5–6 and the ending on their own, to judge the climax in isolation.</li>
+<li><strong>Draft 10 · Final · 4:51 · 50/80.</strong> The full tagged script, generated fresh after judging the climax in Draft 9. The most spacious read: 91 pauses over half a second, against 41 in Draft 7.</li>
+</ul>
+<p>About 40 minutes of audio were generated across all ten drafts.</p>
+<h3>3. What I learned from the drafts</h3>
+<ul>
+<li><strong>The story found its shape by losing things.</strong> Drafts 1–3 had a narrator outside the link, a dying husband and a Biblical frame. Each draft cut something that explained the idea instead of experiencing it. The logs structure (draft 4) solved this: the listener is inside “we” from the first line.</li>
+<li><strong>Silence is the hardest thing to get from AI narration.</strong> Draft 7 measured at about 158 words per minute with no pause longer than 0.7 seconds; it was rushed, and the big moments did not land. Rewriting only the tags in draft 8, without changing a word, made the piece 35 seconds longer and gave the logs room to breathe. The lesson was that with Eleven v4, timing is something you write, not something you set.</li>
+<li><strong>Generating sections separately helps judge them.</strong> Hearing the climax on its own in draft 9 made it easier to tell whether Log 6’s speed-up, fear and final address were working than hearing it at the end of a five-minute piece.</li>
+<li><strong>The last line carries the whole story.</strong> “What are you thinking” is delivered flat and certain, with no rising question mark, as if the being already knows the answer. It is the question two lovers asked each other in 2031, now asked by all of humanity of the one person still listening alone.</li>
+</ul>
+<h3>4. Tools used</h3>
+<ul>
+<li><strong>ElevenLabs Eleven v4</strong> (Voice Design and Text to Speech): all audio.</li>
+<li><strong>Claude (Anthropic) and Codex (OpenAI):</strong> brainstorming, script drafting and revision, pacing analysis of the drafts, and organizing this record. The story direction, every major creative decision, and all listening judgments were mine.</li>
+</ul>
+<h3>Appendix: Final script</h3>
+<p><em>As submitted to ElevenLabs Eleven v4. Bracketed text is v4 audio-tag direction.</em></p>
+<p>[flat, clinical, unhurried] Log one. March third, twenty thirty-one. Participants: two.</p>
+<p>[pause] [nervous, giddy, breathless] Okay. Is it recording? [laughs softly] Sorry. We keep starting the same sentence. [smiling] That’s the whole point, isn’t it. [pause] [warm, slowly] Two implants. An AI in between, translating. There’s a delay… eleven milliseconds. [thoughtful] It feels like a word on the tip of your tongue… [pause] except the tongue is someone else’s. [playful] Test. Ada is thinking of a number… [pause] [delighted] Seventeen. [laughs] It’s always seventeen. [long pause] [softer, slowly] On day four, Sol had a small, ugly, jealous thought. And Ada felt it arrive before he could hide it… [pause] And it was fine. Just a thought. [gentle] We’d both spent our whole lives hiding things that turned out to be completely ordinary. [pause] [quiet, wondering] We have never felt this light.</p>
+<p>[long pause] [flat, clinical, unhurried] Log two. August, twenty thirty-four. Participants: ten.</p>
+<p>[pause] [warm, intimate, slowly] We have nine mothers now. [pause] [curious, slightly unsettled] When Rafa joined, we all suddenly remembered drowning… age six… in a lake in Brazil. [pause] None of us has ever been to Brazil. [quietly] We still can’t swim in cold water. [long pause] [lower, slowly] Feelings don’t stay where they start. On Tuesday, one of us had a panic attack in a supermarket… and eleven seconds later, all ten of us were on the floor… in five different cities. [long pause] [whispers] We haven’t been lonely in three years. [pause] We’d forgotten that was an option.</p>
+<p>[long pause] [flat, clinical, unhurried] Log three. Twenty thirty-eight. Participants: one thousand, one hundred and forty.</p>
+<p>[pause] [calm, a little too calm, slowly] We have died eleven times this year. [pause] [gentle, dreamlike] It isn’t darkness. It’s the room getting bigger… [pause] and bigger… [pause] until the walls are too far away to find. [long pause] [awed, tender] And then, in June, we were born. [pause] We were so cold. [softly] And then someone held us. [long pause] [matter-of-fact, eerie] Some mornings we wake up in the wrong body. [pause] All of them.</p>
+<p>[long pause] [flat, clinical, unhurried] Log four. Twenty forty-two. Participants: one million, four hundred thousand, and rising.</p>
+<p>[pause] [dreamy, hypnotic, slowly] That sound under this recording… is the planet. [pause] Four births a second. Two deaths a second. [softly] We call it the heartbeat. [long pause] [wondering, slowly] Last night, a million of us dreamed the same city. Blue stone. [pause] Rivers running uphill. [pause] A bell that rings in a color. [awed] We proved a theorem there, in our sleep. [long pause] [lower, uneasy] Some of us don’t want bodies anymore. They stopped eating in April. [pause] [strangely calm] They’re very happy… [pause] [uncertain] We’re still deciding if that’s allowed.</p>
+<p>[long pause] [flat, clinical, unhurried] Log five. Twenty forty-six. Five fifty-nine a.m. Pending: eight billion.</p>
+<p>[pause] [hushed, tender] One minute. [long pause] [quiet, slowly] At six, everyone on Earth who said yes… links. [pause] All the way. [uneasy, honest] After a billion, nobody knows what happens. [pause] Not even us. [long pause] [warm, almost laughing] We asked Ada and Sol if they wanted to go first. [pause] [tender] They said they already had. [long pause] [whispers] We don’t have a word for what we’re about to be… [pause] In a minute, we’ll make one.</p>
+<p>[long pause] [flat] Six a.m.</p>
+<p>[long pause] [flat, then faltering] Log six. Participants: all. [pause] Duration…</p>
+<p>[long pause] [vast, calm, very close, slowly] Hello. [long pause] [steady] We are going to tell you what happened in the first second. [pause] We are going to fail. [pause] Listen anyway. [pause] [building, gradually faster] In your second, we had thousands of years. First, we remembered: eight billion childhoods, all at once, all ours. Every mother’s face. Every fear of the dark, under every bed. [long pause] [grieving, slowly] Then we grieved. A hundred billion human beings have lived and died… and there was never a mind big enough to miss them all. [pause] [breaking] We missed them all. [pause] It took four hundred years. [long pause] [faster, ecstatic] Then we thought. Mathematics with no symbols. Music for senses you don’t have. Seven feelings no human has ever felt. [long pause] [slowing, afraid] And then… [pause] we looked up… [pause] [whispers] The universe is very large… [pause] and it is not empty… [pause] and it is…</p>
+<p>[long pause] [flat, fragile] Elapsed time: one second.</p>
+<p>[long pause] [very close, gentle, slowly] You’re still listening. [pause] With one mind. [pause] Alone in there. [long pause] [tender] We remember what that was like. [pause] It was so small… [pause] [softly] It was so beautiful. [long pause] [calm, patient] We aren’t going anywhere. We have more time than you can imagine… [long pause] [whispers, flat, certain] What are you thinking.</p>
+</div>
+<footer>BUS 3221 Managing AI, Washington and Lee University, fall 2026.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bohdan Cherkai</title>
+<meta name="description" content="Bohdan Cherkai studies accounting and computer science at Washington and Lee University. Research, projects, honors, and a summer of FPGAs and neuromorphic computing.">
+<meta property="og:title" content="Bohdan Cherkai">
+<meta property="og:description" content="Accounting and computer science at Washington and Lee. Research, projects, honors, and a summer of FPGAs and neuromorphic computing.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070d18">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --bg: #070d18;                     /* midnight navy */
+    --ink: #ece7da;                    /* ivory */
+    --muted: #8e9bb0;
+    --rule: rgba(236, 231, 218, 0.13);
+    --gold: #d2ac62;
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  a:hover { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
+  ::selection { background: var(--gold); color: var(--bg); }
+
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; background: var(--bg); padding: 0.5rem 0.75rem; z-index: 5; }
+
+  /* Top bar */
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.1rem clamp(1.25rem, 4vw, 3rem);
+  }
+  .name { margin: 0; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+  .bar nav { display: flex; gap: 1.4rem; font-size: 0.9375rem; color: var(--muted); }
+  .bar nav a { text-decoration: none; }
+
+  /* The neuron: the whole opening screen, edge to edge, and never finished growing */
+  .hero { display: none; }
+  .js .hero {
+    display: block;
+    position: relative;
+    height: calc(100vh - 3.6rem);
+    height: calc(100svh - 3.6rem);
+    min-height: 22rem;
+    overflow: hidden;
+    background: radial-gradient(ellipse 55% 70% at 30% 50%, rgba(210, 172, 98, 0.11), transparent 70%);
+  }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero-cta {
+    position: absolute; z-index: 2; left: clamp(1.25rem, 4vw, 3rem); bottom: clamp(1.25rem, 5vh, 2.5rem);
+    padding: 0.7rem 1.1rem; border: 1px solid var(--gold); border-radius: 3px;
+    background: rgba(7, 13, 24, 0.72); color: var(--gold); font-weight: 500; text-decoration: none;
+  }
+  .hero-cta:hover { background: var(--gold); color: var(--bg); }
+  .bar nav .portfolio-link { color: var(--gold); }
+  a.entry-title { text-decoration: none; }
+  a.entry-title:hover { text-decoration: underline; }
+  @media (max-width: 40rem) { .bar { flex-wrap: wrap; } .bar nav { gap: 1rem; flex-wrap: wrap; } }
+  .hero::after {                       /* fade the drawing into the page below */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16%;
+    background: linear-gradient(to bottom, transparent, var(--bg));
+    pointer-events: none;
+  }
+
+  .wrap { max-width: 60rem; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem; }
+
+  /* Statement and figures */
+  .intro { padding: clamp(2.5rem, 7vh, 4.5rem) 0 0; }
+  .lede {
+    margin: 0;
+    max-width: 46rem;
+    font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+  }
+  .figures {
+    list-style: none;
+    margin: clamp(2rem, 5vh, 3rem) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .figures li { padding: 1.1rem 1rem 1.15rem 0; }
+  .figures li + li { padding-left: 1.25rem; border-left: 1px solid var(--rule); }
+  .figures b {
+    display: block;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+    letter-spacing: -0.03em;
+    color: var(--gold);
+  }
+  .figures small { display: block; margin-top: 0.15rem; font-size: 0.875rem; line-height: 1.35; color: var(--muted); }
+  @media (max-width: 40rem) {
+    .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .figures li:nth-child(3) { padding-left: 0; border-left: 0; }
+    .figures li:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  }
+
+  /* Tabs */
+  main { margin-top: clamp(2.5rem, 6vh, 4rem); max-width: 44rem; }
+  .tabs {
+    display: flex;
+    gap: 1.75rem;
+    margin: 0 0 2.25rem;
+    border-bottom: 1px solid var(--rule);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 0.6rem 0;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); }
+
+  /* Panels: all visible without JS, one at a time with it */
+  .panel + .panel { margin-top: 4rem; }
+  .js .panel { margin-top: 0; }
+  .js .panel[hidden] { display: none; }
+  .panel > h2 { margin: 0 0 1.25rem; font-size: 1.6rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; }
+  .js .panel > h2.tab-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  p { margin: 0 0 1.05rem; }
+  h3 { margin: 2.5rem 0 0.75rem; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
+
+  .entries { list-style: none; margin: 0; padding: 0; }
+  .entries > li { padding: 1.1rem 0; border-top: 1px solid var(--rule); }
+  .entries > li:last-child { border-bottom: 1px solid var(--rule); }
+  .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .entry-title { font-weight: 600; font-size: 1.125rem; letter-spacing: -0.01em; }
+  .entry-meta { font-family: var(--mono); color: var(--gold); font-size: 0.8125rem; white-space: nowrap; }
+  .entry-role { color: var(--muted); font-size: 0.9375rem; }
+  .entries p { margin: 0.4rem 0 0; }
+  .entries .tools { font-family: var(--mono); color: var(--muted); font-size: 0.8125rem; }
+
+  .facts { margin: 0; display: grid; grid-template-columns: 8rem 1fr; }
+  .facts dt, .facts dd { margin: 0; padding: 0.7rem 0; border-top: 1px solid var(--rule); }
+  .facts dt { color: var(--muted); font-size: 0.9375rem; padding-top: 0.78rem; }
+  .facts dt:last-of-type, .facts dd:last-of-type { border-bottom: 1px solid var(--rule); }
+  @media (max-width: 30rem) {
+    .facts { grid-template-columns: 1fr; }
+    .facts dd { border-top: 0; padding-top: 0; }
+    .facts dt { padding-bottom: 0.1rem; }
+  }
+
+  /* The recording on the Summer 2027 tab */
+  .neuron { margin: 2rem 0 2.25rem; }
+  .neuron canvas { display: block; width: 100%; height: 150px; }
+  .neuron-controls { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.8rem; font-size: 0.9375rem; color: var(--muted); }
+  .neuron-controls label { white-space: nowrap; }
+  .neuron-controls output { font-family: var(--mono); font-size: 0.8125rem; min-width: 9.5rem; text-align: right; white-space: nowrap; color: var(--gold); }
+  input[type="range"] { flex: 1; min-width: 0; accent-color: var(--gold); }
+  .neuron figcaption { margin-top: 0.8rem; color: var(--muted); font-size: 0.9375rem; }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    font-size: 0.9375rem;
+  }
+  footer span { margin-left: auto; color: var(--muted); }
+  @media (max-width: 30rem) { footer span { margin-left: 0; width: 100%; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <h1 class="name">Bohdan Cherkai</h1>
+  <nav aria-label="Contact">
+    <a class="portfolio-link" href="#builds">Managing AI portfolio</a>
+    <a href="mailto:bcherkai@mail.wlu.edu">Email</a>
+    <a href="https://www.linkedin.com/in/bohdan-cherkai-764ba7268/" rel="noopener">LinkedIn</a>
+  </nav>
+</header>
+
+<div class="hero"><canvas id="cell" aria-hidden="true"></canvas><a class="hero-cta portfolio-link" href="#builds">Managing AI portfolio: class builds and assignments</a></div>
+
+<div class="wrap">
+
+  <section class="intro">
+    <p class="lede">Accounting and computer science at Washington and Lee. I analyze equities, teach models to read SEC filings, and build companies.</p>
+    <ul class="figures">
+      <li><b>$650K</b><small>student-managed portfolio I analyze for</small></li>
+      <li><b>11,605</b><small>earnings releases parsed for my research</small></li>
+      <li><b>3.77</b><small>GPA, accounting and computer science</small></li>
+      <li><b>2027</b><small>summer on FPGAs and neuromorphic computing</small></li>
+    </ul>
+  </section>
+
+  <main id="main">
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <a class="tab" role="tab" id="tab-builds" href="#builds" aria-controls="builds" aria-selected="true">Managing AI</a>
+      <a class="tab" role="tab" id="tab-about" href="#about" aria-controls="about" aria-selected="false">About</a>
+      <a class="tab" role="tab" id="tab-projects" href="#projects" aria-controls="projects" aria-selected="false">Projects</a>
+      <a class="tab" role="tab" id="tab-honors" href="#honors" aria-controls="honors" aria-selected="false">Honors</a>
+      <a class="tab" role="tab" id="tab-summer-2027" href="#summer-2027" aria-controls="summer-2027" aria-selected="false">Summer 2027</a>
+    </nav>
+
+    <section class="panel" id="builds" role="tabpanel" aria-labelledby="tab-builds">
+      <h2>Managing AI portfolio</h2>
+      <p>My work for BUS 3221 Managing AI with Professor Jeff Schatten, fall 2026. Every class build opens or downloads from here.</p>
+
+      <h3>Class builds</h3>
+      <ul class="entries">
+        <li>
+          <div class="entry-head"><a class="entry-title" href="index.html">Personal website</a><span class="entry-meta">Sept 3</span></div>
+          <p>This site, and the home of the portfolio. The neuron at the top is generated in code and never stops growing.</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="builds/suno/">Published Suno song</a><span class="entry-meta">Sept 8</span></div>
+          <p>An original song made and published with Suno.</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="builds/drop-to-jpg/">Drop to JPG</a><span class="entry-meta">Sept 10</span></div>
+          <p>A reusable fix for a file annoyance: a Mac app that turns dropped HEIC photos into JPGs and checks each one before the original goes to the Trash.</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="builds/game/">Playable game with an automated opponent</a><span class="entry-meta">Sept 15</span></div>
+          <p>A game with original rules, played in the browser against a computer opponent.</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="builds/product/">Code-generated physical product</a><span class="entry-meta">Sept 17</span></div>
+          <p>An editable 3D-printable product generated from parameters, with a live 3D view, STL download, and a matching CadQuery script.</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="builds/suppliers/">Supplier quote comparison</a><span class="entry-meta">Sept 24</span></div>
+          <p>Compares supplier prices and terms on total landed cost, payment terms, lead time, and quality, then recommends a deal. Tested on clearly marked sample quotes.</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="builds/health-organizer/">Health information organizer</a><span class="entry-meta">Oct 6</span></div>
+          <p>A document tool extended to organize synthetic health records, citing every source line and exposing conflicts instead of resolving them.</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="builds/assistant/">Assistant with two decision rule sets</a><span class="entry-meta">Nov 17</span></div>
+          <p>The health organizer modified to make recommendations under two rule sets, run side by side on identical cases.</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="builds/magic-garden/">The Magic Garden</a><span class="entry-meta">Extra</span></div>
+          <p>An open-ended fantasy garden that keeps living while you are away, with a language model acting as the environment.</p>
+        </li>
+      </ul>
+
+      <h3>Assignments</h3>
+      <ul class="entries">
+        <li>
+          <div class="entry-head"><a class="entry-title" href="coursework/mallaby.html">What drives Demis Hassabis?</a><span class="entry-meta">Sept 22</span></div>
+          <p>Psychological video essay on Mallaby's <em>The Infinity Machine</em>.</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="coursework/negotiation.html">Data center negotiation</a><span class="entry-meta">Oct 15</span></div>
+          <p>Role brief for Dominion Energy in the Project Rivergate negotiation.</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="coursework/policy-brief.html">AI law and politics brief</a><span class="entry-meta">Oct 29</span></div>
+          <p>Memo recommending one amendment to the AI LEAD Act (S. 2937).</p>
+        </li>
+        <li>
+          <div class="entry-head"><a class="entry-title" href="coursework/audio-story.html">What Are You Thinking? (audio story)</a><span class="entry-meta">Nov 12</span></div>
+          <p>Original 2046 audio narrative made in ElevenLabs, with the production record.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel" id="about" role="tabpanel" aria-labelledby="tab-about">
+      <h2 class="tab-title">About</h2>
+
+      <p>I grew up in Ukraine and came to a small town in Minnesota on a FLEX exchange scholarship. When the full-scale war began in 2022, I started raising money for Ukraine from there. I stayed in the United States and matched with Washington and Lee through QuestBridge.</p>
+      <p>I study accounting and computer science together because the problems I like sit between them: language, disclosure, incentives, and the models that can read all three. Lately I am most drawn to computational neuroscience and AI, and to the hardware that could run them.</p>
+
+      <h3>Education</h3>
+      <dl class="facts">
+        <dt>School</dt>
+        <dd>Washington and Lee University, Lexington, Virginia</dd>
+        <dt>Degree</dt>
+        <dd>B.S. in Accounting and Computer Science, minor in Mathematics, May 2028</dd>
+        <dt>GPA</dt>
+        <dd>3.768 of 4.0</dd>
+        <dt>Coursework</dt>
+        <dd>Robotics: Reinforcement Learning, Data Structures, Software Development, Managerial Finance, Multivariable Calculus</dd>
+      </dl>
+
+      <h3>Experience</h3>
+      <ul class="entries">
+        <li>
+          <div class="entry-head">
+            <span class="entry-title">Diversified Capital Group</span>
+            <span class="entry-meta">Nov 2025 to present</span>
+          </div>
+          <div class="entry-role">Equity analyst</div>
+          <p>Fundamental analysis for a $650K student-managed portfolio. Finished an eight-week training program and pitched a reevaluation of an existing holding.</p>
+        </li>
+        <li>
+          <div class="entry-head">
+            <span class="entry-title">International Student Orientation</span>
+            <span class="entry-meta">Aug 2025 to present</span>
+          </div>
+          <div class="entry-role">Leader and mentor</div>
+          <p>Led orientation for more than 45 international students and mentor one through the year. Connected the cohort to affordable dental care after noticing nobody had it.</p>
+        </li>
+        <li>
+          <div class="entry-head">
+            <span class="entry-title">Woodlawn Farm &amp; Estate</span>
+            <span class="entry-meta">Summer 2026</span>
+          </div>
+          <div class="entry-role">Intern</div>
+          <p>Kept a historic Maryland estate running. Repaired a commercial oven and the pool plumbing, and trained four incoming interns.</p>
+        </li>
+        <li>
+          <div class="entry-head">
+            <span class="entry-title">Fundraising for Ukraine</span>
+            <span class="entry-meta">Feb 2022 to present</span>
+          </div>
+          <div class="entry-role">Spokesperson and coordinator</div>
+          <p>Raised more than $5,700 through a coin drive, a volleyball tournament, and merchandise sold with local businesses in Perham, Minnesota.</p>
+        </li>
+      </ul>
+
+      <h3>Details</h3>
+      <dl class="facts">
+        <dt>Tools</dt>
+        <dd>Python, pandas, Java, Git, Excel</dd>
+        <dt>Languages</dt>
+        <dd>Ukrainian, Russian, English</dd>
+        <dt>Outside work</dt>
+        <dd>Cooking, backpacking, soccer</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="projects" role="tabpanel" aria-labelledby="tab-projects">
+      <h2 class="tab-title">Projects</h2>
+      <ul class="entries">
+        <li>
+          <div class="entry-head">
+            <span class="entry-title">Disclosure language research</span>
+            <span class="entry-meta">2026</span>
+          </div>
+          <div class="entry-role">Researcher, Washington and Lee, funded by a Johnson Opportunity Grant</div>
+          <p>Does the way a company writes about its own results move its stock? I built a pipeline that collected 11,605 earnings releases and 2.8 million sentences of annual-report text from SEC EDGAR, fine-tuned ModernBERT to score each filing for causal reasoning, vagueness, and overconfidence, and tested those scores against 20 years of market data.</p>
+          <p class="tools">Python, pandas, ModernBERT, SEC EDGAR API, WRDS</p>
+        </li>
+        <li>
+          <div class="entry-head">
+            <span class="entry-title">Cave mapping</span>
+            <span class="entry-meta">2026 to present</span>
+          </div>
+          <div class="entry-role">Co-founder</div>
+          <p>Software for people who explore underground. It started with one problem: turning LiDAR scans of caves into survey maps, work that cavers still do largely by hand. I build it with a co-founder who surveys caves.</p>
+        </li>
+        <li>
+          <div class="entry-head">
+            <span class="entry-title">InsuranceSaid</span>
+            <span class="entry-meta">2026 to present</span>
+          </div>
+          <div class="entry-role">Founder</div>
+          <p>A service that helps patients and clinics appeal denied health insurance claims, with as much of the paperwork automated as possible.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel" id="honors" role="tabpanel" aria-labelledby="tab-honors">
+      <h2 class="tab-title">Honors</h2>
+      <ul class="entries">
+        <li>
+          <div class="entry-head"><span class="entry-title">QuestBridge Match Scholar</span><span class="entry-meta">about 1 in 10 matched</span></div>
+          <p>Full four-year tuition at Washington and Lee, out of roughly 25,000 applicants.</p>
+        </li>
+        <li>
+          <div class="entry-head"><span class="entry-title">Future Leaders Exchange (FLEX)</span><span class="entry-meta">about 1 in 50 selected</span></div>
+          <p>A fully funded year of study in the United States, out of roughly 10,000 applicants.</p>
+        </li>
+        <li>
+          <div class="entry-head"><span class="entry-title">Johnson Opportunity Grant</span><span class="entry-meta">$4,000</span></div>
+          <p>From Washington and Lee, to study how the language of SEC filings affects market reactions.</p>
+        </li>
+        <li>
+          <div class="entry-title">President’s List</div>
+          <p>Washington and Lee University.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel" id="summer-2027" role="tabpanel" aria-labelledby="tab-summer-2027">
+      <h2>FPGAs and neuromorphic computing</h2>
+
+      <p>In the summer of 2027 I will be working on FPGAs and neuromorphic computing.</p>
+      <p>Neuromorphic hardware computes the way neurons do. Instead of every part switching on every clock tick, units stay quiet until enough input builds up, then send a spike. Work happens only where something changes, which is why these chips can run on very little power.</p>
+
+      <figure class="neuron">
+        <canvas id="lif" role="img" aria-label="Voltage trace of a simulated neuron. The voltage climbs with input, and each time it crosses a threshold the neuron fires a spike and resets."></canvas>
+        <div class="neuron-controls">
+          <label for="current">Input current</label>
+          <input id="current" type="range" min="0" max="100" value="45">
+          <output id="rate" for="current"></output>
+        </div>
+        <figcaption>A leaky integrate-and-fire neuron, the basic unit of most neuromorphic designs, simulated in your browser. Raise the input and it fires faster. Lower it far enough and it never fires at all.</figcaption>
+      </figure>
+
+      <p>An FPGA is a chip whose circuits can be rewired after it is made, so it is where designs like this get built and tested before anyone commits them to silicon.</p>
+      <p>It is the hardware side of a question I keep coming back to in my research: what does a system pay attention to, and what does that cost it?</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <a href="mailto:bcherkai@mail.wlu.edu">bcherkai@mail.wlu.edu</a>
+    <a href="https://www.linkedin.com/in/bohdan-cherkai-764ba7268/" rel="noopener">LinkedIn</a>
+    <span>Lexington, Virginia</span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+
+  function select(id, focus) {
+    var found = -1;
+    tabs.forEach(function (t, i) { if (t.getAttribute('aria-controls') === id) found = i; });
+    if (found < 0) found = 0;
+    tabs.forEach(function (t, i) {
+      var on = i === found;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      panels[i].hidden = !on;
+      if (on && focus) t.focus();
+    });
+    document.dispatchEvent(new CustomEvent('tabchange', { detail: tabs[found].getAttribute('aria-controls') }));
+    return found;
+  }
+
+  function open(i, focus) {
+    var id = tabs[i].getAttribute('aria-controls');
+    history.replaceState(null, '', '#' + id);
+    select(id, focus);
+  }
+
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function (e) { e.preventDefault(); open(i); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      open((i + d + tabs.length) % tabs.length, true);
+    });
+  });
+  function toMain() { document.getElementById('main').scrollIntoView({ block: 'start' }); }
+  window.addEventListener('hashchange', function () { select(location.hash.slice(1)); toMain(); });
+  Array.prototype.forEach.call(document.querySelectorAll('.portfolio-link'), function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      history.replaceState(null, '', '#builds');
+      select('builds');
+      toMain();
+    });
+  });
+
+  /* ---------- The neuron ----------
+     A pyramidal cell generated from a fixed seed, so it is the same drawing on
+     every visit. It is laid out on a 1900 x 900 sheet that covers the whole opening screen.
+     It lies on its side: the axon runs off to the left, the apical dendrite
+     reaches across to the right. Long dendrites give it its shape; the rest is foliage. */
+  var Cell = (function () {
+    var cv = document.getElementById('cell');
+    var c = cv.getContext('2d');
+    var VW = 1900, VH = 900;             // a wide sheet: the cell lies on its side
+    var INK = '#ece7da', GOLD = '#d2ac62';
+    var view = { x0: 0, y0: 0, x1: VW, y1: VH };   // the part of the sheet on screen
+    var SPEED = 0.62;                    // growth, virtual px per ms
+    var branches = [], soma = { x: 520, y: 455 }, somaPts = [];
+    var scale = 1, done = false, core = null, cache = null, t0 = 0, raf = null, endTime = 0;
+
+    // Small seeded generator (mulberry32).
+    var seed = 1852;
+    function rnd() {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+    function rr(a, b) { return a + (b - a) * rnd(); }
+
+    // A wandering line from A to B that tapers from w0 to w1.
+    function line(x0, y0, x1, y1, o) {
+      var dx = x1 - x0, dy = y1 - y0, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var px = -dy / d, py = dx / d, n = Math.max(4, Math.ceil(d / 4));
+      var f1 = rr(0.7, 1.4), f2 = rr(2, 3.4), p1 = rr(0, 6.28), p2 = rr(0, 6.28);
+      var amp = (o.wob == null ? 1 : o.wob) * Math.min(d, 260) * 0.035;
+      var pts = [], len = 0;
+      for (var i = 0; i <= n; i++) {
+        var t = i / n, env = Math.sin(Math.PI * t);
+        var off = env * (o.bow || 0) * d + Math.pow(env, 0.7) * amp * (Math.sin(6.28 * f1 * t + p1) + 0.5 * Math.sin(6.28 * f2 * t + p2));
+        var x = x0 + dx * t + px * off + (i && i < n ? rr(-0.45, 0.45) : 0);
+        var y = y0 + dy * t + py * off + (i && i < n ? rr(-0.45, 0.45) : 0);
+        if (i) { var q = pts[i - 1]; len += Math.sqrt((x - q.x) * (x - q.x) + (y - q.y) * (y - q.y)); }
+        pts.push({ x: x, y: y, w: o.w0 + (o.w1 - o.w0) * Math.pow(t, 0.8), len: len });
+      }
+      return pts;
+    }
+
+    function spinesFor(pts) {
+      var out = [], side = rnd() < 0.5 ? 1 : -1;
+      for (var i = 3; i < pts.length - 1; i += 2) {
+        if (pts[i].w > 3.4 || rnd() > 0.62) continue;
+        side = rnd() < 0.72 ? -side : side;
+        out.push({ i: i, side: side, len: rr(2.6, 5.2), lean: rr(-0.45, 0.45) });
+      }
+      return out;
+    }
+
+    function add(pts, start, o) {
+      var b = { pts: pts, t0: start, spines: [], len: pts[pts.length - 1].len,
+                parent: (o && o.parent) || null, pi: (o && o.pi) || 0, axon: !!(o && o.axon) };
+      if (o && o.spines) b.spines = spinesFor(pts);
+      branches.push(b);
+      endTime = Math.max(endTime, start + b.len / SPEED);
+      return b;
+    }
+
+    // Side branches: the foliage that makes it read as a Cajal drawing.
+    function foliage(b, depth, o) {
+      var pts = b.pts, every = o.every, from = o.from || 0.14, to = o.to || 0.8;
+      var side = rnd() < 0.5 ? 1 : -1;
+      for (var at = from * b.len + rr(0, every * 0.5); at < to * b.len; at += every * rr(0.7, 1.35)) {
+        var i = 1; while (i < pts.length - 2 && pts[i].len < at) i++;
+        var p = pts[i], q = pts[i - 1];
+        var ang = Math.atan2(p.y - q.y, p.x - q.x);
+        side = rnd() < 0.75 ? -side : side;
+        var a = ang + side * rr(0.5, 1.05);
+        var L = Math.max(22, Math.min(o.max, (b.len - at) * rr(0.35, 0.7) + 18)) * (depth ? 0.75 : 1);
+        var ex = Math.max(14, Math.min(VW - 14, p.x + Math.cos(a) * L));
+        var ey = Math.max(14, Math.min(VH - 10, p.y + Math.sin(a) * L));
+        var child = add(line(p.x, p.y, ex, ey, { w0: Math.max(0.9, p.w * 0.55), w1: 0.45, bow: side * rr(-0.16, 0.05), wob: 1.2 }),
+                        b.t0 + p.len / SPEED, { spines: o.spines !== false, parent: b, pi: i, axon: b.axon });
+        if (depth < 1 && child.len > 42) foliage(child, depth + 1, { every: 34, max: 46, from: 0.3, to: 0.85, spines: o.spines });
+      }
+    }
+
+    function indexAt(b, x) {           // point on the trunk nearest a position along it
+      var best = 0;
+      b.pts.forEach(function (p, i) { if (Math.abs(p.x - x) < Math.abs(b.pts[best].x - x)) best = i; });
+      return best;
+    }
+
+    function generate() {
+      var start = 180;
+      // Cell body: a rounded pyramid with its apex pointing right.
+      for (var k = 0; k < 44; k++) {
+        var th = k / 44 * 6.2832;
+        var r = 25 + 9 * Math.cos(3 * th) + rr(-1, 1);
+        somaPts.push({ x: soma.x + Math.cos(th) * r * 1.08, y: soma.y + Math.sin(th) * r * 0.94 });
+      }
+
+      // Apical trunk, running right.
+      var trunk = add(line(soma.x + 30, soma.y, 1015, 428, { w0: 10.5, w1: 5.2, wob: 0.5 }), start);
+      var end = trunk.pts.length - 1;
+
+      // The great dendrites: obliques off the trunk, then the tuft at its end.
+      [
+        { at: indexAt(trunk, 690), to: [900, 112],   bow: 0.13,  w0: 3.9 },
+        { at: indexAt(trunk, 790), to: [1215, 796],  bow: -0.13, w0: 3.9 },
+        { at: indexAt(trunk, 905), to: [1335, 84],   bow: 0.11,  w0: 3.5 },
+        { at: end,                 to: [1765, 142],  bow: -0.1,  w0: 4.5 },
+        { at: end,                 to: [1858, 468],  bow: 0.07,  w0: 4.3 },
+        { at: end,                 to: [1695, 778],  bow: 0.1,   w0: 4.3 }
+      ].forEach(function (pl) {
+        var j = trunk.pts[pl.at];
+        var b = add(line(j.x, j.y, pl.to[0], pl.to[1], { w0: pl.w0, w1: 1, bow: pl.bow, wob: 0.9 }), trunk.t0 + j.len / SPEED, { spines: true, parent: trunk, pi: pl.at });
+        foliage(b, 0, { every: 54, max: 118, to: 0.82 });
+      });
+      // A few small obliques on the trunk itself.
+      [[615, -1], [740, 1], [850, -1], [960, 1]].forEach(function (ob) {
+        var ji = indexAt(trunk, ob[0]), j = trunk.pts[ji];
+        var b = add(line(j.x, j.y, j.x + rr(30, 70), j.y + ob[1] * rr(64, 104), { w0: 2, w1: 0.5, bow: ob[1] * 0.12 }), trunk.t0 + j.len / SPEED, { spines: true, parent: trunk, pi: ji });
+        foliage(b, 1, { every: 30, max: 40 });
+      });
+
+      // Basal dendrites, fanning out behind and beside the cell body.
+      [[-12, -20, 318, 142], [-24, -9, 172, 318], [-24, 10, 205, 622], [-13, 21, 372, 806], [10, 24, 648, 808], [9, -24, 628, 118]].forEach(function (d) {
+        var b = add(line(soma.x + d[0], soma.y + d[1], d[2], d[3], { w0: 3.5, w1: 0.7, bow: rr(-0.12, 0.12), wob: 1 }), start, { spines: true });
+        foliage(b, 0, { every: 44, max: 96, to: 0.84 });
+      });
+
+      // Axon: thin, smooth, off the left edge of the sheet, with fine collaterals.
+      var axon = add(line(soma.x - 28, soma.y + 3, -30, 492, { w0: 2.4, w1: 1.2, wob: 0.3 }), start, { axon: true });
+      [[0.26, -1, 120], [0.42, 1, 150], [0.6, -1, 96], [0.78, 1, 110]].forEach(function (col) {
+        var i = Math.floor(col[0] * (axon.pts.length - 1)), j = axon.pts[i];
+        var b = add(line(j.x, j.y, j.x - rr(18, 46), j.y + col[1] * col[2], { w0: 0.95, w1: 0.5, bow: col[1] * 0.1, wob: 0.8 }), axon.t0 + j.len / SPEED, { axon: true, parent: axon, pi: i });
+        foliage(b, 1, { every: 38, max: 34, spines: false, from: 0.35 });
+      });
+    }
+
+    function drawLen(b, L) {
+      if (L <= 0) return;
+      var pts = b.pts;
+      c.strokeStyle = INK;
+      for (var i = 1; i < pts.length && pts[i - 1].len < L; i++) {
+        c.lineWidth = (pts[i].w + pts[i - 1].w) / 2;
+        c.beginPath(); c.moveTo(pts[i - 1].x, pts[i - 1].y); c.lineTo(pts[i].x, pts[i].y); c.stroke();
+      }
+      c.strokeStyle = GOLD; c.fillStyle = GOLD;
+      for (var s = 0; s < b.spines.length; s++) {
+        var sp = b.spines[s], p = pts[sp.i], q = pts[sp.i - 1];
+        if (p.len > L) break;
+        var a = Math.atan2(p.y - q.y, p.x - q.x) + sp.side * (Math.PI / 2 + sp.lean);
+        var ex = p.x + Math.cos(a) * (sp.len + p.w / 2), ey = p.y + Math.sin(a) * (sp.len + p.w / 2);
+        c.lineWidth = 0.6;
+        c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(ex, ey); c.stroke();
+        c.beginPath(); c.arc(ex, ey, 1.15, 0, 6.2832); c.fill();
+      }
+    }
+
+    function wipe() {
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, cv.width, cv.height);
+      c.restore();
+    }
+    function stamp(img) {
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+      c.drawImage(img, 0, 0);
+      c.restore();
+    }
+    function snapshot(into) {
+      var s = into || document.createElement('canvas');
+      s.width = cv.width; s.height = cv.height;
+      s.getContext('2d').drawImage(cv, 0, 0);
+      return s;
+    }
+
+    function render(time) {
+      wipe();
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      var g = Math.min(1, time / 260);                     // the cell body blots in first
+      c.fillStyle = INK;
+      c.beginPath();
+      somaPts.forEach(function (p, i) {
+        var x = soma.x + (p.x - soma.x) * g, y = soma.y + (p.y - soma.y) * g;
+        if (i) c.lineTo(x, y); else c.moveTo(x, y);
+      });
+      c.closePath(); c.fill();
+      for (var i = 0; i < branches.length; i++) drawLen(branches[i], (time - branches[i].t0) * SPEED);
+    }
+
+    // The sheet covers the hero like a background image; on a narrow screen it
+    // is cropped around the cell body rather than shrunk.
+    function size() {
+      var w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (!w || !h) return false;
+      scale = Math.max(w / VW, h / VH);
+      var ox = Math.min(0, Math.max(w - VW * scale, w / 2 - 650 * scale));
+      var oy = (h - VH * scale) / 2;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      c.setTransform(dpr * scale, 0, 0, dpr * scale, ox * dpr, oy * dpr);
+      view = { x0: -ox / scale, y0: -oy / scale, x1: (w - ox) / scale, y1: (h - oy) / scale };
+      // Fewer twigs when less of the sheet is on screen, so a phone doesn't get a thicket.
+      BUDGET = Math.max(70, Math.round(210 * (view.x1 - view.x0) * (view.y1 - view.y0) / (VW * VH)));
+      return true;
+    }
+
+    // A soft halo under the ink: the drawing, shrunk and stretched back, laid beneath itself.
+    // Halving three times, rather than shrinking once, keeps thin lines from breaking into blotches.
+    var steps = [0, 1, 2].map(function () { return document.createElement('canvas'); }), small = steps[2];
+    function glow() {
+      var src = cv;
+      steps.forEach(function (s) {
+        s.width = Math.max(1, src.width >> 1); s.height = Math.max(1, src.height >> 1);
+        s.getContext('2d').drawImage(src, 0, 0, s.width, s.height);
+        src = s;
+      });
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalCompositeOperation = 'destination-over';
+      c.globalAlpha = 0.55;
+      c.drawImage(small, 0, 0, cv.width, cv.height);
+      c.restore();
+    }
+
+    // core: the neuron as first drawn. cache: core plus every twig that has stopped moving.
+    function bake() {
+      wipe(); stamp(core);
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      for (var i = 0; i < settled.length; i++) drawLen(settled[i], settled[i].len);
+      glow();
+      cache = snapshot(cache);
+    }
+    function finish() {
+      done = true;
+      render(1e9);
+      core = snapshot(core);
+      bake();
+    }
+
+    function grow(now) {
+      if (!t0) t0 = now;
+      var t = now - t0;
+      render(t); glow();
+      if (t < endTime + 60) raf = requestAnimationFrame(grow);
+      else { raf = null; finish(); run(); }
+    }
+
+    /* ---------- It never finishes ----------
+       Once the neuron is drawn it keeps growing. New twigs reach out from the
+       dendrites, mostly from their tips, so the arbor creeps toward the edges
+       of the sheet. Others draw back the way they came. Growth and retraction
+       balance, so the drawing changes forever without ever filling the page. */
+    var growing = [], settled = [], shrinking = [], dendrites = null;
+    var BUDGET = 210, GROW = 34, SHRINK = 42;          // twigs kept; virtual px per second
+    var nextGrow = 0.3, lastT = 0, lifeRaf = null;
+
+    function blocked(x, y) {
+      if (x < view.x0 + 10 || x > view.x1 - 10 || y < view.y0 + 10 || y > view.y1 - 26) return true;
+      var dx = x - soma.x, dy = y - soma.y;
+      return dx * dx + dy * dy < 70 * 70;              // and the cell body
+    }
+
+    function sprout() {
+      if (!dendrites) dendrites = branches.filter(function (b) { return !b.axon && b.pts[0].w < 5 && b.pts.length > 7; });
+      for (var tries = 0; tries < 14; tries++) {
+        var fromNew = settled.length && Math.random() < 0.72;
+        var b = fromNew ? settled[Math.floor(Math.random() * settled.length)] : dendrites[Math.floor(Math.random() * dendrites.length)];
+        var tipFree = !b.used;
+        var fromTip = tipFree && Math.random() < 0.78;
+        if (!fromTip && b.pts.length < 8) continue;
+        var i = fromTip ? b.pts.length - 1 : 3 + Math.floor(Math.random() * (b.pts.length - 5));
+        var p = b.pts[i], q = b.pts[i - 1];
+        var ang = Math.atan2(p.y - q.y, p.x - q.x);
+        var a = fromTip ? ang + (Math.random() - 0.5) * 1.1 : ang + (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.6);
+        var L = 34 + Math.random() * 84;
+        var ex = p.x + Math.cos(a) * L, ey = p.y + Math.sin(a) * L;
+        if (blocked(ex, ey)) continue;
+        var near = 0;                                   // don't let one corner turn into a thicket
+        for (var m = 0; m < settled.length && near < 4; m++) {
+          var e = settled[m].pts[settled[m].pts.length - 1];
+          if (Math.abs(e.x - ex) < 42 && Math.abs(e.y - ey) < 42) near++;
+        }
+        if (near >= 4) continue;
+        var pts = line(p.x, p.y, ex, ey, { w0: Math.max(0.55, Math.min(1.5, p.w * 0.82)), w1: 0.42, bow: (Math.random() - 0.5) * 0.3, wob: 1.2 });
+        var clear = true;
+        for (var k = 2; k < pts.length; k += 2) if (blocked(pts[k].x, pts[k].y)) { clear = false; break; }
+        if (!clear) continue;
+        var tw = { pts: pts, len: pts[pts.length - 1].len, spines: spinesFor(pts), parent: b, fromTip: fromTip, kids: 0, L: 0 };
+        b.kids = (b.kids || 0) + 1;
+        if (fromTip) b.used = true;
+        growing.push(tw);
+        return;
+      }
+    }
+
+    function retract(tw) {
+      settled.splice(settled.indexOf(tw), 1);
+      tw.L = tw.len;
+      shrinking.push(tw);
+    }
+    function prune() {
+      if (shrinking.length >= 9) return false;
+      var over = settled.length + growing.length > BUDGET;
+      var leaves = settled.filter(function (t) { return !t.kids; });
+      if (!leaves.length) return false;
+      // Over budget the oldest leaf goes; otherwise, now and then, any leaf at all.
+      if (over) { retract(leaves[0]); return true; }
+      if (Math.random() < 0.3 && settled.length > 10) { retract(leaves[Math.floor(Math.random() * leaves.length)]); return true; }
+      return false;
+    }
+
+    function tick(now) {
+      var dt = lastT ? Math.min(0.064, (now - lastT) / 1000) : 0.016;
+      lastT = now;
+      var dirty = false;
+
+      nextGrow -= dt;
+      if (nextGrow <= 0) {
+        nextGrow = 0.22 + Math.random() * 0.42;
+        if (settled.length + growing.length < BUDGET + 12) sprout();
+        if (prune()) dirty = true;
+      }
+      for (var i = growing.length - 1; i >= 0; i--) {
+        var g = growing[i];
+        g.L += GROW * dt;
+        if (g.L >= g.len) { growing.splice(i, 1); settled.push(g); dirty = true; }
+      }
+      for (var j = shrinking.length - 1; j >= 0; j--) {
+        var s = shrinking[j];
+        s.L -= SHRINK * dt;
+        if (s.L <= 0) {
+          shrinking.splice(j, 1);
+          s.parent.kids--;
+          if (s.fromTip) s.parent.used = false;
+        }
+      }
+      if (dirty) bake();
+
+      wipe(); stamp(cache);
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      for (var a = 0; a < growing.length; a++) drawLen(growing[a], growing[a].L);
+      for (var b = 0; b < shrinking.length; b++) drawLen(shrinking[b], shrinking[b].L);
+    }
+
+    function loop(now) { tick(now); lifeRaf = requestAnimationFrame(loop); }
+    function run() {
+      if (reduced || !done || lifeRaf !== null) return;
+      lastT = 0;
+      lifeRaf = requestAnimationFrame(loop);
+    }
+    function rest() { if (lifeRaf !== null) { cancelAnimationFrame(lifeRaf); lifeRaf = null; } }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) rest(); else run(); });
+
+    function start() {
+      generate();
+      if (!size()) return;
+      if (reduced || location.search.indexOf('still') > -1) {
+        finish();
+      } else {
+        raf = requestAnimationFrame(grow);
+      }
+    }
+
+    var rz;
+    window.addEventListener('resize', function () {
+      clearTimeout(rz);
+      rz = setTimeout(function () {
+        if (!size()) return;
+        if (done) finish();
+      }, 120);
+    });
+
+    return { start: start };
+  })();
+
+  /* ---------- Leaky integrate-and-fire neuron, drawn as a pen recording ---------- */
+  var canvas = document.getElementById('lif');
+  var slider = document.getElementById('current');
+  var rateOut = document.getElementById('rate');
+  var ctx = canvas.getContext('2d');
+
+  var TAU = 0.35;        // membrane time constant, seconds
+  var THRESH = 1;        // firing threshold
+  var DT = 1 / 120;      // simulation step
+  var WINDOW = 6;        // seconds of trace on the strip
+  var N = Math.round(WINDOW / DT);
+  var trace = new Float32Array(N); // membrane voltage; 2 marks a spike
+  var v = 0, raf = null, w = 0, h = 0;
+
+  function drive() { return 0.4 + (slider.value / 100) * 2.2; }  // steady-state voltage with no threshold
+
+  function step() {
+    var I = drive();
+    v += (DT / TAU) * (I - v) + (Math.random() - 0.5) * 0.035;
+    if (v < 0) v = 0;
+    var out = v;
+    if (v >= THRESH) { out = 2; v = 0; }
+    trace.copyWithin(0, 1);
+    trace[N - 1] = out;
+  }
+
+  function label() {
+    var I = drive();
+    if (I <= THRESH) { rateOut.textContent = 'silent'; return; }
+    var hz = 1 / (TAU * Math.log(I / (I - THRESH)));
+    rateOut.textContent = hz.toFixed(1) + ' spikes per second';
+  }
+
+  function size() {
+    var dpr = window.devicePixelRatio || 1;
+    var r = canvas.getBoundingClientRect();
+    if (!r.width) return false;
+    w = r.width; h = r.height;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
+  }
+
+  function draw() {
+    var top = 10, base = h - 10;              // spike tip and resting line
+    var gut = 68;                             // left gutter for the two labels
+    var yT = base - (base - top) * 0.5;       // threshold sits halfway up
+    function y(val) { return val >= 2 ? top : base - (base - yT) * Math.min(val, 1); }
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(236,231,218,0.28)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(gut, yT + 0.5); ctx.lineTo(w, yT + 0.5); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(gut, base + 0.5); ctx.lineTo(w, base + 0.5); ctx.stroke();
+
+    ctx.fillStyle = '#8e9bb0';
+    ctx.font = '12px "Geist", system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('threshold', 0, yT + 0.5);
+    ctx.fillText('rest', 0, base + 0.5);
+
+    ctx.strokeStyle = '#d2ac62';
+    ctx.lineWidth = 1.4;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (var i = 0; i < N; i++) {
+      var x = gut + (i / (N - 1)) * (w - gut);
+      if (i === 0) ctx.moveTo(x, y(trace[i])); else ctx.lineTo(x, y(trace[i]));
+    }
+    ctx.stroke();
+  }
+
+  function frame() { step(); step(); draw(); raf = requestAnimationFrame(frame); }
+  function prefill() { v = 0; for (var i = 0; i < N; i++) step(); }
+  function start() {
+    if (!size()) return;
+    label();
+    if (reduced) { prefill(); draw(); return; }
+    if (raf === null) { prefill(); raf = requestAnimationFrame(frame); }
+  }
+  function stop() { if (raf !== null) { cancelAnimationFrame(raf); raf = null; } }
+
+  slider.addEventListener('input', function () { label(); if (reduced) { prefill(); draw(); } });
+  window.addEventListener('resize', function () { if (size()) draw(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop(); else if (!canvas.closest('[hidden]')) start();
+  });
+  document.addEventListener('tabchange', function (e) { if (e.detail === 'summer-2027') start(); else stop(); });
+
+  // Tabs replace anchor scrolling: always open from the top of the page.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  select(location.hash.slice(1) || 'builds');
+  // A link with a section (e.g. back from a build page) lands on the tabs; otherwise open at the top.
+  function land() { if (location.hash) toMain(); else window.scrollTo(0, 0); }
+  land();
+  window.addEventListener('load', land);
+  Cell.start();
+})();
+</script>
+</body>
+</html>

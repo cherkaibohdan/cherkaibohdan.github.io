@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier Quote Comparison · Bohdan Cherkai</title>
+<meta name="description" content="Compare supplier quotes on total landed cost, payment terms, defects, lead time and MOQ. A BUS 3221 Managing AI class build.">
+<meta name="theme-color" content="#070d18">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070d18;
+    --ink: #ece7da;
+    --muted: #8e9bb0;
+    --rule: rgba(236, 231, 218, 0.13);
+    --gold: #d2ac62;
+    --bad: #d98a7a;
+    --sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  }
+  a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--gold); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 80px; }
+  .back { font-size: 13px; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  header { margin: 28px 0 8px; }
+  .kicker { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+  h1 { font-size: 30px; font-weight: 500; letter-spacing: -0.015em; margin: 6px 0 8px; line-height: 1.2; }
+  .lede { color: var(--muted); max-width: 720px; margin: 0; }
+  h2 {
+    font-size: 12px; font-family: var(--mono); font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin: 44px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  h2 .n { color: var(--gold); margin-right: 10px; }
+  .num, td.r, input[type=number], .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  .banner {
+    margin: 22px 0 0; padding: 10px 14px; border: 1px solid rgba(210,172,98,.45); border-left: 3px solid var(--gold);
+    font-size: 13.5px; color: var(--ink); background: rgba(210,172,98,.06);
+  }
+  .banner b { color: var(--gold); font-weight: 500; }
+  .banner[hidden] { display: none; }
+
+  /* needs strip */
+  .needs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); min-width: 0; gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+  .needs label { display: block; min-width: 0; padding: 9px 12px 10px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .needs label span { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  input, select, textarea {
+    font: inherit; color: var(--ink); background: transparent; border: 0; outline: 0; width: 100%;
+  }
+  input[type=number] { -moz-appearance: textfield; }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .needs input, .needs select { font-family: var(--mono); font-size: 15px; padding: 0; }
+  #n_item { font-family: var(--sans); }
+  .needs input:focus, .needs select:focus { color: var(--gold); }
+  select { appearance: none; -webkit-appearance: none; cursor: pointer; }
+  select option { background: var(--bg); color: var(--ink); }
+
+  /* tables */
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--rule); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--rule); text-align: left; white-space: nowrap; vertical-align: top; }
+  th { font-weight: 400; font-size: 11.5px; color: var(--muted); background: rgba(236,231,218,.025); }
+  th.r, td.r { text-align: right; }
+  th[title] { cursor: help; text-decoration: underline dotted rgba(142,155,176,.5); text-underline-offset: 3px; }
+  tr:last-child td { border-bottom: 0; }
+  td.muted, .muted { color: var(--muted); }
+  .win td { background: rgba(210,172,98,.07); }
+  .win td:first-child { box-shadow: inset 2px 0 0 var(--gold); }
+  .gold { color: var(--gold); }
+  .bad { color: var(--bad); }
+  .dq td { color: var(--muted); }
+  .dq td.why { color: var(--bad); white-space: normal; min-width: 220px; }
+  .tag { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; padding: 1px 6px; border: 1px solid currentColor; border-radius: 2px; }
+
+  /* editor */
+  #editor td { padding: 0; }
+  #editor td input, #editor td select { padding: 8px 10px; min-width: 70px; font-size: 13.5px; }
+  #editor td input[type=number] { text-align: right; }
+  #editor td input.name { min-width: 240px; font-family: var(--sans); }
+  #editor td input.breaks { min-width: 210px; font-family: var(--mono); }
+  #editor td input:focus, #editor td select:focus { background: rgba(210,172,98,.08); }
+  #editor td select { min-width: 120px; }
+  #editor td.chk { text-align: center; padding: 8px 10px; }
+  #editor td.chk input { width: auto; accent-color: var(--gold); }
+  #editor th { vertical-align: bottom; white-space: normal; min-width: 70px; line-height: 1.3; }
+  .x { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; padding: 8px 12px; }
+  .x:hover { color: var(--bad); }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  button.b {
+    font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid var(--rule);
+    padding: 6px 12px; cursor: pointer; border-radius: 2px;
+  }
+  button.b:hover { border-color: var(--gold); color: var(--gold); }
+  button.b.primary { border-color: rgba(210,172,98,.6); color: var(--gold); }
+  .csvbox { margin-top: 12px; }
+  .csvbox[hidden] { display: none; }
+  .csvbox textarea {
+    font-family: var(--mono); font-size: 12px; border: 1px solid var(--rule); padding: 10px; min-height: 130px; resize: vertical;
+  }
+  .csvbox .msg { font-size: 13px; margin-top: 6px; }
+
+  .verdict { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--rule); border-left: 3px solid var(--gold); }
+  .verdict .big { font-size: 19px; font-weight: 500; }
+  .verdict p { margin: 6px 0 0; color: var(--ink); max-width: 860px; }
+  .verdict ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+  .verdict ul li { margin: 2px 0; }
+
+  .note { font-size: 13px; color: var(--muted); margin: 10px 0 0; max-width: 860px; }
+  .formulas { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; border-top: 1px solid var(--rule); font-size: 13.5px; }
+  .formulas > div { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); }
+  .formulas > div:nth-child(odd) { color: var(--muted); }
+  .formulas code { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+  .about p, .about li { max-width: 780px; }
+  .about ul { padding-left: 18px; }
+  .about li { margin: 5px 0; }
+  #testout { font-family: var(--mono); font-size: 12px; border: 1px solid var(--rule); padding: 12px; white-space: pre-wrap; margin-top: 18px; }
+  #testout[hidden] { display: none; }
+  footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 20px 16px 60px; }
+    h1 { font-size: 24px; }
+    .needs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .needs input { min-width: 0; }
+    .formulas { grid-template-columns: 1fr; }
+    .formulas > div:nth-child(odd) { border-bottom: 0; padding-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#builds">← Bohdan Cherkai</a>
+
+  <header>
+    <div class="kicker">BUS 3221 Managing AI · Class build · Sept 24</div>
+    <h1>Supplier quote comparison</h1>
+    <p class="lede">Ranks supplier quotes on what the order actually costs: price tier, freight, setup, the time value of payment terms, and expected defects. Quotes that miss the minimum order or your deadline are disqualified, not just penalized.</p>
+  </header>
+
+  <div class="banner" id="banner"><b>Sample data — fictional suppliers.</b> <span id="bannerText">All four quotes below are made up to illustrate the tool. No real supplier is being recommended.</span></div>
+  <pre id="testout" hidden></pre>
+
+  <h2><span><span class="n">01</span>Your order</span></h2>
+  <div class="needs" id="needs">
+    <label><span>Item</span><input id="n_item" type="text"></label>
+    <label><span>Order quantity (units)</span><input id="n_qty" type="number" min="1" step="1"></label>
+    <label><span>Annual volume (units)</span><input id="n_annual" type="number" min="0" step="1"></label>
+    <label><span>Cost of capital (%/yr)</span><input id="n_coc" type="number" min="0" step="0.5"></label>
+    <label><span>Deadline (days from order)</span><input id="n_deadline" type="number" min="0" step="1"></label>
+    <label><span>Cost per defective unit, handling ($)</span><input id="n_handling" type="number" min="0" step="0.05"></label>
+    <label><span>Lead-time weight ($ per day per order)</span><input id="n_leadw" type="number" min="0" step="1"></label>
+    <label><span>Quality weight (× defect cost)</span><input id="n_qualw" type="number" min="1" step="0.5"></label>
+    <label><span>Currency (label only)</span><input id="n_cur" type="text" maxlength="4"></label>
+  </div>
+  <p class="note">Weights are optional and only change the ranking score, never the cost columns. Lead-time weight charges each day of lead time at the rate you set (stock-outs, waiting). A quality weight of 1 counts defects at their direct cost; 3 says a bad unit costs you three times that in reputation.</p>
+
+  <h2><span><span class="n">02</span>Quotes</span><span class="muted" style="text-transform:none;letter-spacing:0">Price breaks as <span class="mono">qty:price; qty:price</span></span></h2>
+  <div class="scroll">
+    <table id="editor">
+      <thead><tr>
+        <th>Supplier</th>
+        <th class="r" title="List price per unit below the first price break">Base unit price</th>
+        <th title="Tiers: at or above qty, every unit costs price. e.g. 250:5.40; 500:4.95">Price breaks</th>
+        <th class="r">MOQ</th>
+        <th>Freight basis</th>
+        <th class="r">Freight</th>
+        <th class="r">Setup / tooling</th>
+        <th title="Checked: one-time tooling, paid once a year. Unchecked: charged on every order (e.g. new screens).">Setup one-time</th>
+        <th class="r" title="Days from order to delivery at your door">Lead (days)</th>
+        <th class="r" title="Share of invoice paid when you place the order">Deposit %</th>
+        <th class="r" title="Early-pay discount, e.g. 2 for 2/10 net 30">Disc %</th>
+        <th class="r">Disc days</th>
+        <th class="r">Net days</th>
+        <th class="r" title="Expected share of units that are defective">Defect %</th>
+        <th title="Checked: supplier replaces or credits defective units free. Unchecked: you eat the cost.">Warranty covers</th>
+        <th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="tools">
+    <button class="b primary" id="add">+ Add quote</button>
+    <button class="b" id="importToggle">Paste CSV</button>
+    <button class="b" id="export">Export CSV</button>
+    <button class="b" id="reset">Reset to sample</button>
+    <button class="b" id="clear">Clear all</button>
+  </div>
+  <div class="csvbox" id="csvbox" hidden>
+    <textarea id="csvText" spellcheck="false" placeholder="Paste CSV with a header row. Export first to see the columns."></textarea>
+    <div class="tools" style="margin-top:6px">
+      <button class="b primary" id="importReplace">Replace quotes</button>
+      <button class="b" id="importAppend">Append quotes</button>
+    </div>
+    <div class="msg muted" id="csvMsg"></div>
+  </div>
+
+  <h2><span><span class="n">03</span>Recommendation</span></h2>
+  <div class="verdict" id="verdict"></div>
+  <div class="scroll">
+    <table id="results"><thead></thead><tbody></tbody></table>
+  </div>
+  <p class="note" id="resultsNote"></p>
+
+  <h2><span><span class="n">04</span>Payment terms</span></h2>
+  <div class="scroll">
+    <table id="terms"><thead></thead><tbody></tbody></table>
+  </div>
+  <p class="note">Implied annual rate of an early-pay discount <span class="mono">d / (1 − d) × 365 / (net days − discount days)</span>, simple-interest, 365-day year. For 2/10 net 30 that is <span class="mono">0.02 / 0.98 × 365 / 20 = 37.24%</span> (compounded it would be about 44.6%). Skipping the discount is borrowing at that rate, so the tool takes the discount whenever the implied rate beats your cost of capital.</p>
+
+  <h2><span><span class="n">05</span>Sensitivity</span></h2>
+  <div class="scroll"><table id="sensQty"><thead></thead><tbody></tbody></table></div>
+  <p class="note">Effective cost per unit at other order quantities, annual volume held fixed (raised to the order size if smaller). Price breaks and MOQs can flip the winner. Gold marks the winner of each row.</p>
+  <div class="scroll" style="margin-top:16px"><table id="sensCoc"><thead></thead><tbody></tbody></table></div>
+  <p class="note">Same order, different cost of capital. Higher rates reward late payment and early-pay discounts more and punish deposits.</p>
+
+  <h2><span><span class="n">06</span>How it's calculated</span></h2>
+  <div class="formulas">
+    <div>Unit price</div><div>Highest price break whose quantity is ≤ your order quantity; base price if none applies. <code>price = tier(Q)</code></div>
+    <div>Landed cost (order)</div><div><code>goods + freight + setup</code> where <code>goods = price × Q</code>, freight is flat or <code>rate × Q</code>, and setup is the fee charged on this order (one-time tooling is charged on the first order).</div>
+    <div>Orders per year</div><div><code>n = annual volume ÷ Q</code> (annual volume is raised to Q if blank or smaller, i.e. a one-off order).</div>
+    <div>Terms effect</div><div>Present value of the payment schedule minus its face value, at your cost of capital, simple interest: <code>PV = deposit + balance_paid ÷ (1 + r × t / 365)</code>. Deposit is paid on day 0; the balance on the discount day (net of discount) if the discount is taken, otherwise on the net day. Negative means paying later saves you money. The discount applies to the whole balance due.</div>
+    <div>Defect cost</div><div><code>defect % × Q × (handling + replacement)</code>. Replacement is the landed unit cost (goods + freight per unit) when the warranty does not cover defects, zero when it does.</div>
+    <div>Effective cost (order)</div><div><code>landed + terms effect + defect cost</code> for this order.</div>
+    <div>Effective $ / unit</div><div>Annualized, so one-time tooling is spread over a year of orders: <code>[n × (goods + freight + recurring setup) + one-time setup] × PV factor + n × defect cost, ÷ annual volume</code>. PV factor <code>= PV ÷ face value</code> of the terms.</div>
+    <div>Score (ranking)</div><div><code>effective $/unit + (lead weight × lead days × n + (quality weight − 1) × annual defect cost) ÷ annual volume</code>. With default weights, score equals effective $/unit.</div>
+    <div>Disqualified</div><div>Order quantity below MOQ, lead time longer than the deadline, or a missing or zero price. Disqualified quotes are never ranked.</div>
+  </div>
+
+  <h2><span><span class="n">07</span>About this build</span></h2>
+  <div class="about">
+    <p><b>What it compares.</b> Quotes for the same item on the total cost of getting good units in the door on time: the price tier your quantity actually lands in, freight, setup or tooling, what the payment terms are worth at your cost of capital, and the expected cost of defects. It then applies two hard constraints (MOQ, deadline) and ranks what is left.</p>
+    <p><b>Key assumptions.</b></p>
+    <ul>
+      <li>One currency throughout; the label is cosmetic and no FX conversion is done.</li>
+      <li>Price breaks are all-units (the whole order gets the tier price), not incremental.</li>
+      <li>Lead time is door-to-door and includes freight transit.</li>
+      <li>Time value uses simple interest on a 365-day year; implied discount rates use the 365 / (net − discount days) convention.</li>
+      <li>Defects are assumed found and handled within the order; a covered defect still costs you handling.</li>
+      <li>The sample quotes are fictional. Use real quotes before choosing a real supplier.</li>
+    </ul>
+    <p><b>What broke and how I fixed it.</b> On the first full test run, the results table contradicted itself: the recommended supplier (Meridian) had the <em>higher</em> cost in the &ldquo;Effective (order)&rdquo; column, $3,009 vs $2,814, while winning on effective cost per unit. Both numbers were right. Meridian's first order carries its $300 one-time tooling fee, and the ranking is annualized over 2,000 units a year, where that fee is paid once and Meridian's lower unit price wins. But a reader seeing the cheaper order lose would reasonably assume a bug. The fix was in the explanation, not the math: when the winner is more expensive on this single order, the recommendation now says so and names why. A smaller issue from the phone check: headless Chrome will not draw a window narrower than 500px, so my first &ldquo;420px&rdquo; screenshot was a cropped 500px layout that looked broken. I re-tested inside a 420px-wide frame, where the order inputs fit and only the tables scroll sideways, as intended.</p>
+  </div>
+
+  <footer>Built for BUS 3221 Managing AI, Washington and Lee. Runs entirely in your browser; quotes are saved to this device's localStorage only. <a href="?test">Run tests</a></footer>
+</div>
+
+<script>
+'use strict';
+
+/* ---------- Pure calculation functions ---------- */
+
+function parseBreaks(s) {
+  if (!s) return [];
+  return String(s).split(/[;|\n]+/).map(function (p) {
+    var m = p.trim().match(/^([\d,.]+)\s*[:=@]\s*\$?([\d.]+)$/);
+    if (!m) return null;
+    return { min: parseFloat(m[1].replace(/,/g, '')), price: parseFloat(m[2]) };
+  }).filter(function (t) { return t && isFinite(t.min) && isFinite(t.price); })
+    .sort(function (a, b) { return a.min - b.min; });
+}
+
+function unitPriceFor(q, qty) {
+  var price = +q.unitPrice, tier = 'base';
+  parseBreaks(q.breaks).forEach(function (t) {
+    if (qty >= t.min) { price = t.price; tier = t.min; }
+  });
+  return { price: price, tier: tier };
+}
+
+// Implied annual rate of forgoing an early-pay discount (simple, 365-day year).
+function impliedDiscountRate(discPct, discDays, netDays) {
+  var d = discPct / 100;
+  if (!(d > 0) || d >= 1 || !(netDays > discDays)) return null;
+  return d / (1 - d) * 365 / (netDays - discDays);
+}
+
+// Present value of paying `invoice` under the quote's terms. Returns PV, face, discount decision.
+function termsPV(q, invoice, cocPct) {
+  var r = cocPct / 100;
+  var dep = Math.min(Math.max(+q.depositPct || 0, 0), 100) / 100;
+  var deposit = invoice * dep, balance = invoice - deposit;
+  var rate = impliedDiscountRate(+q.discPct || 0, +q.discDays || 0, +q.netDays || 0);
+  var take = rate !== null && rate > r;
+  var t = take ? (+q.discDays || 0) : (+q.netDays || 0);
+  var paid = take ? balance * (1 - q.discPct / 100) : balance;
+  var pv = deposit + paid / (1 + r * t / 365);
+  return { pv: pv, face: invoice, take: take, rate: rate, payDay: t, deposit: deposit, paid: paid };
+}
+
+function evaluateQuote(q, needs) {
+  var Q = +needs.qty, coc = +needs.coc || 0;
+  var annual = Math.max(+needs.annual || 0, Q);
+  var n = annual / Q;
+  var pr = unitPriceFor(q, Q);
+  var goods = pr.price * Q;
+  var freight = q.shipMode === 'unit' ? (+q.ship || 0) * Q : (+q.ship || 0);
+  var setup = +q.setup || 0;
+  var setupRecurring = q.setupOnce ? 0 : setup;
+  var landed = goods + freight + setup;                 // this order (first order carries one-time tooling)
+  var t = termsPV(q, landed, coc);
+  var pvFactor = landed > 0 ? t.pv / landed : 1;
+  var termsEffect = t.pv - landed;
+  var landedUnit = Q > 0 ? (goods + freight) / Q : 0;
+  var perDefect = (+needs.handling || 0) + (q.covered ? 0 : landedUnit);
+  var defectCost = (+q.defectPct || 0) / 100 * Q * perDefect;
+  var effectiveOrder = landed + termsEffect + defectCost;
+  var annualLanded = n * (goods + freight + setupRecurring) + (q.setupOnce ? setup : 0);
+  var annualTerms = annualLanded * (pvFactor - 1);
+  var annualDefect = n * defectCost;
+  var annualEffective = annualLanded + annualTerms + annualDefect;
+  var effUnit = annualEffective / annual;
+  var score = effUnit + ((+needs.leadWeight || 0) * (+q.lead || 0) * n
+    + (Math.max(+needs.qualWeight || 1, 0) - 1) * annualDefect) / annual;
+
+  var reasons = [];
+  if (!(+q.unitPrice > 0) && !(pr.price > 0)) reasons.push('no valid unit price');
+  if (Q < (+q.moq || 0)) reasons.push('order of ' + fmtInt(Q) + ' is below the ' + fmtInt(+q.moq) + '-unit MOQ');
+  if (needs.deadline !== '' && needs.deadline != null && (+q.lead || 0) > +needs.deadline)
+    reasons.push((+q.lead) + '-day lead time misses the ' + (+needs.deadline) + '-day deadline');
+
+  return {
+    q: q, price: pr.price, tier: pr.tier, goods: goods, freight: freight, setup: setup, landed: landed,
+    terms: t, termsEffect: termsEffect, pvFactor: pvFactor, defectCost: defectCost,
+    effectiveOrder: effectiveOrder, annual: annual, n: n, annualLanded: annualLanded,
+    annualTerms: annualTerms, annualDefect: annualDefect, annualEffective: annualEffective,
+    effUnit: effUnit, score: score, dq: reasons.length > 0, reasons: reasons,
+    // per-unit (annualized) components for explaining the gap
+    parts: {
+      'unit price': n * goods / annual,
+      'freight': n * freight / annual,
+      'setup/tooling': (n * setupRecurring + (q.setupOnce ? setup : 0)) / annual,
+      'payment terms': annualTerms / annual,
+      'expected defects': annualDefect / annual
+    }
+  };
+}
+
+function rankQuotes(quotes, needs) {
+  var ev = quotes.map(function (q) { return evaluateQuote(q, needs); });
+  var ok = ev.filter(function (e) { return !e.dq; }).sort(function (a, b) {
+    return a.score - b.score || a.q.lead - b.q.lead;
+  });
+  var dq = ev.filter(function (e) { return e.dq; });
+  ok.forEach(function (e, i) { e.rank = i + 1; });
+  return { ranked: ok, dq: dq, all: ok.concat(dq) };
+}
+
+/* ---------- Formatting ---------- */
+var CUR = 'USD';
+function fmtInt(x) { return Math.round(x).toLocaleString('en-US'); }
+function money(x, dp) {
+  if (!isFinite(x)) return '—';
+  dp = dp == null ? 0 : dp;
+  var s = Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  return (x < 0 ? '−' : '') + '$' + s;
+}
+function signed(x, dp) { return (x > 0 ? '+' : '') + money(x, dp); }
+function pct(x, dp) { return x == null ? '—' : (x * 100).toFixed(dp == null ? 1 : dp) + '%'; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function termsLabel(q) {
+  var parts = [];
+  if (+q.depositPct > 0) parts.push(+q.depositPct + '% deposit');
+  if (+q.discPct > 0 && +q.netDays > +q.discDays) parts.push(+q.discPct + '/' + (+q.discDays) + ' net ' + (+q.netDays));
+  else if (+q.netDays > 0) parts.push('net ' + (+q.netDays));
+  else parts.push(+q.depositPct >= 100 ? 'prepaid' : 'due on order');
+  return parts.join(', balance ');
+}
+
+/* ---------- Sample data (fictional) ---------- */
+var SAMPLE = {
+  needs: { item: 'Custom printed cotton tote bags', qty: 500, annual: 2000, coc: 10, deadline: 30, handling: 1.00, leadWeight: 0, qualWeight: 1, cur: 'USD' },
+  quotes: [
+    { name: 'Harborline Print Co. (fictional)', unitPrice: 6.40, breaks: '250:5.90; 500:5.25; 1000:4.70', moq: 250, shipMode: 'flat', ship: 85, setup: 120, setupOnce: false, lead: 21, depositPct: 0, discPct: 0, discDays: 0, netDays: 30, defectPct: 1.5, covered: true },
+    { name: 'Meridian Bag Works (fictional)', unitPrice: 4.85, breaks: '1000:4.30; 2500:3.95', moq: 500, shipMode: 'unit', ship: 0.45, setup: 300, setupOnce: true, lead: 26, depositPct: 0, discPct: 2, discDays: 10, netDays: 30, defectPct: 4, covered: false },
+    { name: 'Northgate Promotional (fictional)', unitPrice: 4.20, breaks: '2500:3.80', moq: 1000, shipMode: 'flat', ship: 150, setup: 200, setupOnce: true, lead: 18, depositPct: 0, discPct: 0, discDays: 0, netDays: 45, defectPct: 2, covered: true },
+    { name: 'Pacific Loom Textiles (fictional)', unitPrice: 2.95, breaks: '1000:2.60', moq: 300, shipMode: 'unit', ship: 0.70, setup: 90, setupOnce: true, lead: 52, depositPct: 30, discPct: 0, discDays: 0, netDays: 0, defectPct: 3, covered: false }
+  ]
+};
+function blankQuote() {
+  return { name: '', unitPrice: '', breaks: '', moq: 0, shipMode: 'flat', ship: 0, setup: 0, setupOnce: false, lead: 0, depositPct: 0, discPct: 0, discDays: 0, netDays: 30, defectPct: 0, covered: false };
+}
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+
+/* ---------- State ---------- */
+var KEY = 'bc-supplier-compare-v1';
+var state;
+function load() {
+  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.needs && Array.isArray(s.quotes)) return s; } catch (e) {}
+  return { needs: clone(SAMPLE.needs), quotes: clone(SAMPLE.quotes), sample: 'pristine' };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function markEdited() { if (state.sample === 'pristine') state.sample = 'edited'; }
+
+/* ---------- Rendering ---------- */
+var $ = function (id) { return document.getElementById(id); };
+var NEED_FIELDS = { n_item: 'item', n_qty: 'qty', n_annual: 'annual', n_coc: 'coc', n_deadline: 'deadline', n_handling: 'handling', n_leadw: 'leadWeight', n_qualw: 'qualWeight', n_cur: 'cur' };
+
+function needsForCalc() {
+  var n = state.needs;
+  return { qty: Math.max(1, +n.qty || 1), annual: +n.annual || 0, coc: +n.coc || 0, deadline: n.deadline === '' ? '' : +n.deadline,
+           handling: +n.handling || 0, leadWeight: +n.leadWeight || 0, qualWeight: n.qualWeight === '' ? 1 : +n.qualWeight };
+}
+
+function renderNeeds() {
+  Object.keys(NEED_FIELDS).forEach(function (id) { $(id).value = state.needs[NEED_FIELDS[id]]; });
+}
+
+var QFIELDS = [
+  ['name', 'text', 'name'], ['unitPrice', 'number', '0.01'], ['breaks', 'text', 'breaks'], ['moq', 'number', '1'],
+  ['shipMode', 'select'], ['ship', 'number', '0.01'], ['setup', 'number', '1'], ['setupOnce', 'check'],
+  ['lead', 'number', '1'], ['depositPct', 'number', '1'], ['discPct', 'number', '0.5'], ['discDays', 'number', '1'],
+  ['netDays', 'number', '1'], ['defectPct', 'number', '0.1'], ['covered', 'check']
+];
+
+function renderEditor() {
+  var tb = $('editor').tBodies[0];
+  tb.innerHTML = state.quotes.map(function (q, i) {
+    return '<tr>' + QFIELDS.map(function (f) {
+      var k = f[0], v = q[k];
+      if (f[1] === 'select') return '<td><select data-i="' + i + '" data-k="' + k + '" aria-label="Freight basis"><option value="flat"' + (v === 'flat' ? ' selected' : '') + '>flat per order</option><option value="unit"' + (v === 'unit' ? ' selected' : '') + '>per unit</option></select></td>';
+      if (f[1] === 'check') return '<td class="chk"><input type="checkbox" data-i="' + i + '" data-k="' + k + '"' + (v ? ' checked' : '') + ' aria-label="' + k + '"></td>';
+      if (f[1] === 'text') return '<td><input type="text" class="' + f[2] + '" data-i="' + i + '" data-k="' + k + '" value="' + esc(v) + '" aria-label="' + k + '"' + (k === 'name' ? ' placeholder="Supplier name"' : ' placeholder="e.g. 500:4.95; 1000:4.40"') + '></td>';
+      return '<td><input type="number" step="' + f[2] + '" min="0" data-i="' + i + '" data-k="' + k + '" value="' + esc(v) + '" aria-label="' + k + '"></td>';
+    }).join('') + '<td><button class="x" data-del="' + i + '" title="Remove quote" aria-label="Remove quote">×</button></td></tr>';
+  }).join('') || '<tr><td colspan="16" class="muted" style="padding:12px">No quotes. Add one or reset to the sample.</td></tr>';
+}
+
+function renderBanner() {
+  var b = $('banner');
+  if (state.sample === 'pristine') { b.hidden = false; $('bannerText').textContent = 'All four quotes below are made up to illustrate the tool. No real supplier is being recommended.'; }
+  else if (state.sample === 'edited') { b.hidden = false; $('bannerText').textContent = 'You have edited the sample. Any quote you have not replaced with a real one is still fictional.'; }
+  else b.hidden = true;
+}
+
+var COLS = [
+  ['#', '', ''],
+  ['Supplier', '', ''],
+  ['Unit price', 'r', 'Price tier your order quantity lands in: highest break with qty ≤ order quantity, else base price.'],
+  ['Landed cost', 'r', 'goods (price × Q) + freight (flat, or rate × Q) + setup/tooling on this order'],
+  ['Terms effect', 'r', 'PV of payments at your cost of capital − face value. Deposit at day 0; balance at discount day (net of discount) if taken, else at net day. PV = cash ÷ (1 + r × days/365).'],
+  ['Defect cost', 'r', 'defect % × Q × (handling + replacement). Replacement = landed unit cost unless the warranty covers it.'],
+  ['Effective (order)', 'r', 'landed cost + terms effect + defect cost, this order only'],
+  ['Effective $/unit', 'r', 'Annualized: [n × recurring order cost + one-time tooling] × PV factor + n × defect cost, ÷ annual volume. n = annual volume ÷ Q.'],
+  ['Lead', 'r', 'Lead days vs your deadline'],
+  ['MOQ', 'r', 'Minimum order quantity vs your order'],
+  ['Status', '', 'Disqualified if Q < MOQ or lead > deadline']
+];
+
+function renderResults() {
+  var needs = needsForCalc();
+  var R = rankQuotes(state.quotes, needs);
+  var thead = $('results').tHead, tb = $('results').tBodies[0];
+  var withScore = needs.leadWeight > 0 || needs.qualWeight !== 1;
+  var cols = COLS.slice();
+  if (withScore) cols.splice(8, 0, ['Score', 'r', 'effective $/unit + (lead weight × lead days × n + (quality weight − 1) × annual defect cost) ÷ annual volume']);
+  thead.innerHTML = '<tr>' + cols.map(function (c) { return '<th class="' + c[1] + '"' + (c[2] ? ' title="' + esc(c[2]) + '"' : '') + '>' + c[0] + '</th>'; }).join('') + '</tr>';
+
+  tb.innerHTML = R.all.map(function (e) {
+    var q = e.q, cls = e.dq ? 'dq' : (e.rank === 1 ? 'win' : '');
+    var cells = [
+      '<td class="r">' + (e.dq ? '—' : e.rank) + '</td>',
+      '<td>' + esc(q.name || '(unnamed)') + '</td>',
+      '<td class="r">' + money(e.price, 2) + ' <span class="muted">' + (e.tier === 'base' ? 'base' : '@' + fmtInt(e.tier) + '+') + '</span></td>',
+      '<td class="r">' + money(e.landed) + '</td>',
+      '<td class="r">' + signed(e.termsEffect) + '</td>',
+      '<td class="r">' + money(e.defectCost) + '</td>',
+      '<td class="r">' + money(e.effectiveOrder) + '</td>',
+      '<td class="r' + (e.rank === 1 ? ' gold' : '') + '">' + money(e.effUnit, 3) + '</td>',
+      '<td class="r' + (+q.lead > +needs.deadline && needs.deadline !== '' ? ' bad' : '') + '">' + (+q.lead || 0) + 'd</td>',
+      '<td class="r' + (needs.qty < +q.moq ? ' bad' : '') + '">' + fmtInt(+q.moq || 0) + '</td>',
+      e.dq ? '<td class="why"><span class="tag">DISQUALIFIED</span> ' + esc(e.reasons.join('; ')) + '</td>'
+           : '<td>' + (e.rank === 1 ? '<span class="tag gold">BEST</span>' : '<span class="muted">eligible</span>') + '</td>'
+    ];
+    if (withScore) cells.splice(8, 0, '<td class="r">' + money(e.score, 3) + '</td>');
+    return '<tr class="' + cls + '">' + cells.join('') + '</tr>';
+  }).join('') || '<tr><td class="muted">Add quotes to compare.</td></tr>';
+
+  $('resultsNote').textContent = 'Order of ' + fmtInt(needs.qty) + ' units' + (state.needs.item ? ' (' + state.needs.item + ')' : '') +
+    ', annual volume ' + fmtInt(Math.max(needs.annual, needs.qty)) + ' units (' + (Math.max(needs.annual, needs.qty) / needs.qty).toFixed(2).replace(/\.00$/, '') +
+    ' orders/yr), cost of capital ' + needs.coc + '%. All amounts in ' + (state.needs.cur || 'one currency') + '. Hover a column header for its formula.';
+
+  renderVerdict(R, needs);
+  renderTerms(R, needs);
+  renderSens(needs);
+}
+
+function renderVerdict(R, needs) {
+  var v = $('verdict');
+  if (!state.quotes.length) { v.innerHTML = '<div class="big">No quotes yet.</div>'; return; }
+  var dqList = R.dq.length ? '<ul>' + R.dq.map(function (e) {
+    return '<li><span class="bad">Disqualified:</span> ' + esc(e.q.name || '(unnamed)') + ', ' + esc(e.reasons.join('; ')) + '.</li>';
+  }).join('') + '</ul>' : '';
+  if (!R.ranked.length) {
+    v.innerHTML = '<div class="big bad">No quote qualifies.</div><p>Every quote misses the MOQ or the deadline. Loosen the deadline, change the order quantity, or get more quotes.</p>' + dqList;
+    return;
+  }
+  var w = R.ranked[0], r2 = R.ranked[1];
+  var html = '<div class="big"><span class="gold">' + esc(w.q.name || '(unnamed)') + '</span> at ' + money(w.effUnit, 2) + ' per unit effective</div>';
+  var why;
+  if (r2) {
+    var gap = r2.score - w.score;
+    var diffs = Object.keys(w.parts).map(function (k) { return [k, r2.parts[k] - w.parts[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var drivers = diffs.filter(function (d) { return d[1] > 0.005; });
+    var against = diffs.filter(function (d) { return d[1] < -0.005; }).sort(function (a, b) { return a[1] - b[1]; });
+    why = 'It beats ' + esc(r2.q.name || '(unnamed)') + ' by ' + money(gap, 3) + ' a unit, about ' + money(gap * w.annual) + ' a year on ' + fmtInt(w.annual) + ' units. ';
+    if (drivers.length) why += 'The edge comes mostly from ' + drivers.slice(0, 2).map(function (d) { return d[0] + ' (' + money(d[1], 3) + '/unit)'; }).join(' and ') + '. ';
+    if (against.length) why += 'It gives back ' + against.slice(0, 2).map(function (d) { return money(-d[1], 3) + ' on ' + d[0]; }).join(' and ') + '. ';
+    if (w.effectiveOrder > r2.effectiveOrder) why += 'On this single order alone ' + esc(r2.q.name || '(unnamed)') + ' is cheaper (' + money(r2.effectiveOrder) + ' vs ' + money(w.effectiveOrder) + ') because ' + (w.q.setupOnce && w.setup > 0 ? 'the first order carries the ' + money(w.setup) + ' one-time tooling fee' : 'of the timing of costs') + '; over ' + fmtInt(w.annual) + ' units a year the ranking flips. ';
+    if (needs.leadWeight > 0 || needs.qualWeight !== 1) why += 'Ranking includes your lead-time / quality weights. ';
+    if (gap / w.score < 0.02) why += 'The margin is under 2%, so treat this as close and let relationship, quality samples, or the sensitivity table decide.';
+  } else {
+    why = 'It is the only quote that meets both the MOQ and your deadline. ';
+  }
+  if (w.terms.rate !== null) why += ' Its ' + +w.q.discPct + '/' + +w.q.discDays + ' net ' + +w.q.netDays + ' discount implies ' + pct(w.terms.rate) + ' a year, ' + (w.terms.take ? 'above' : 'not above') + ' your ' + needs.coc + '% cost of capital, so ' + (w.terms.take ? 'pay early and take it.' : 'pay on net day.');
+  html += '<p>' + why + '</p>' + dqList;
+  v.innerHTML = html;
+}
+
+function renderTerms(R, needs) {
+  $('terms').tHead.innerHTML = '<tr><th>Supplier</th><th>Terms</th><th class="r" title="d/(1−d) × 365/(net − discount days)">Implied annual rate</th><th>Decision at ' + needs.coc + '%</th><th class="r">Deposit (day 0)</th><th class="r">Balance paid</th><th class="r">Pay day</th><th class="r" title="PV of payments − face value">Terms effect</th></tr>';
+  $('terms').tBodies[0].innerHTML = R.all.map(function (e) {
+    var t = e.terms, dec;
+    if (t.rate === null) dec = '<span class="muted">no discount offered</span>';
+    else dec = t.take ? '<span class="gold">take discount</span> <span class="muted">' + pct(t.rate) + ' &gt; ' + needs.coc + '%</span>'
+                      : 'pay at net <span class="muted">' + pct(t.rate) + ' ≤ ' + needs.coc + '%</span>';
+    return '<tr' + (e.dq ? ' class="dq"' : '') + '><td>' + esc(e.q.name || '(unnamed)') + '</td><td>' + esc(termsLabel(e.q)) + '</td><td class="r">' + (t.rate === null ? '—' : pct(t.rate, 2)) + '</td><td>' + dec +
+      '</td><td class="r">' + money(t.deposit) + '</td><td class="r">' + money(t.paid) + '</td><td class="r">day ' + t.payDay + '</td><td class="r">' + signed(e.termsEffect) + '</td></tr>';
+  }).join('');
+}
+
+function sensRow(label, needs, isCurrent) {
+  var R = rankQuotes(state.quotes, needs);
+  var byQ = new Map(R.all.map(function (e) { return [e.q, e]; }));
+  var w = R.ranked[0];
+  return '<tr' + (isCurrent ? ' style="outline:1px solid rgba(210,172,98,.35);outline-offset:-1px"' : '') + '><td class="r">' + label + (isCurrent ? ' <span class="muted">now</span>' : '') + '</td>' +
+    state.quotes.map(function (q) {
+      var e = byQ.get(q);
+      if (e.dq) return '<td class="r muted" title="' + esc(e.reasons.join('; ')) + '">DQ ' + (e.reasons[0].indexOf('MOQ') >= 0 ? 'MOQ' : e.reasons[0].indexOf('deadline') >= 0 ? 'late' : '') + '</td>';
+      return '<td class="r' + (e === w ? ' gold' : '') + '">' + money(e.effUnit, 3) + '</td>';
+    }).join('') + '<td>' + (w ? esc(w.q.name) : '<span class="bad">none qualifies</span>') + '</td></tr>';
+}
+
+function renderSens(needs) {
+  if (!state.quotes.length) { $('sensQty').innerHTML = ''; $('sensCoc').innerHTML = ''; return; }
+  var head = function (first) { return '<tr><th class="r">' + first + '</th>' + state.quotes.map(function (q) { return '<th class="r">' + esc(shortName(q.name)) + '</th>'; }).join('') + '<th>Winner</th></tr>'; };
+  var Q = needs.qty;
+  var qtys = [Math.round(Q / 2), Q, Q * 2, Q * 4].filter(function (x, i, a) { return x >= 1 && a.indexOf(x) === i; });
+  $('sensQty').tHead.innerHTML = head('Order qty');
+  $('sensQty').tBodies[0].innerHTML = qtys.map(function (x) {
+    var nd = Object.assign({}, needs, { qty: x });
+    return sensRow(fmtInt(x), nd, x === Q);
+  }).join('');
+  var rates = [0, needs.coc, 20, 40].filter(function (x, i, a) { return a.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
+  $('sensCoc').tHead.innerHTML = head('Cost of capital');
+  $('sensCoc').tBodies[0].innerHTML = rates.map(function (r) {
+    return sensRow(r + '%', Object.assign({}, needs, { coc: r }), r === needs.coc);
+  }).join('');
+}
+function shortName(s) { return String(s || '(unnamed)').replace(/\s*\(fictional\)\s*/i, '').split(/\s+/).slice(0, 2).join(' '); }
+
+function renderAll() { renderBanner(); renderNeeds(); renderEditor(); renderResults(); }
+
+/* ---------- CSV ---------- */
+var CSV_COLS = ['name', 'unitPrice', 'breaks', 'moq', 'shipMode', 'ship', 'setup', 'setupOnce', 'lead', 'depositPct', 'discPct', 'discDays', 'netDays', 'defectPct', 'covered'];
+function csvCell(v) { v = String(v == null ? '' : v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function toCSV(quotes) {
+  return [CSV_COLS.join(',')].concat(quotes.map(function (q) { return CSV_COLS.map(function (k) { return csvCell(q[k]); }).join(','); })).join('\n');
+}
+function parseCSV(text) {
+  var rows = [], row = [], cell = '', inQ = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') inQ = false;
+      else cell += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  rows = rows.filter(function (r) { return r.some(function (c) { return c.trim() !== ''; }); });
+  if (rows.length < 2) throw new Error('Need a header row and at least one quote.');
+  var hdr = rows[0].map(function (h) { return h.trim(); });
+  if (hdr.indexOf('name') < 0 || hdr.indexOf('unitPrice') < 0) throw new Error('Header must include at least name and unitPrice. Columns: ' + CSV_COLS.join(', '));
+  return rows.slice(1).map(function (r) {
+    var q = blankQuote();
+    hdr.forEach(function (h, j) {
+      if (CSV_COLS.indexOf(h) < 0) return;
+      var v = (r[j] || '').trim();
+      if (h === 'setupOnce' || h === 'covered') q[h] = /^(true|yes|y|1)$/i.test(v);
+      else if (h === 'shipMode') q[h] = /unit/i.test(v) ? 'unit' : 'flat';
+      else if (h === 'name' || h === 'breaks') q[h] = v;
+      else q[h] = v === '' ? 0 : parseFloat(v.replace(/[$,%]/g, ''));
+    });
+    return q;
+  });
+}
+
+/* ---------- Events ---------- */
+function bind() {
+  Object.keys(NEED_FIELDS).forEach(function (id) {
+    $(id).addEventListener('input', function (ev) {
+      var k = NEED_FIELDS[id];
+      state.needs[k] = ev.target.type === 'number' ? (ev.target.value === '' ? '' : +ev.target.value) : ev.target.value;
+      markEdited(); save(); renderBanner(); renderResults();
+    });
+  });
+  var ed = $('editor');
+  function onEdit(ev) {
+    var t = ev.target, i = t.dataset.i, k = t.dataset.k;
+    if (i == null || !k) return;
+    var q = state.quotes[+i];
+    if (t.type === 'checkbox') q[k] = t.checked;
+    else if (t.type === 'number') q[k] = t.value === '' ? '' : +t.value;
+    else q[k] = t.value;
+    markEdited(); save(); renderBanner(); renderResults();
+  }
+  ed.addEventListener('input', onEdit);
+  ed.addEventListener('change', onEdit);
+  ed.addEventListener('click', function (ev) {
+    var d = ev.target.dataset && ev.target.dataset.del;
+    if (d == null) return;
+    state.quotes.splice(+d, 1); markEdited(); save(); renderAll();
+  });
+  $('add').onclick = function () { state.quotes.push(blankQuote()); markEdited(); save(); renderAll();
+    var ins = ed.querySelectorAll('input.name'); if (ins.length) ins[ins.length - 1].focus(); };
+  $('reset').onclick = function () { state = { needs: clone(SAMPLE.needs), quotes: clone(SAMPLE.quotes), sample: 'pristine' }; save(); renderAll(); };
+  $('clear').onclick = function () { if (!confirm('Remove all quotes?')) return; state.quotes = []; state.sample = 'none'; save(); renderAll(); };
+  $('importToggle').onclick = function () { $('csvbox').hidden = !$('csvbox').hidden; };
+  function doImport(replace) {
+    try {
+      var qs = parseCSV($('csvText').value);
+      state.quotes = replace ? qs : state.quotes.concat(qs);
+      if (replace) state.sample = 'none'; else markEdited();
+      save(); renderAll();
+      $('csvMsg').textContent = 'Imported ' + qs.length + ' quote' + (qs.length === 1 ? '' : 's') + '.';
+    } catch (e) { $('csvMsg').textContent = 'Import failed: ' + e.message; }
+  }
+  $('importReplace').onclick = function () { doImport(true); };
+  $('importAppend').onclick = function () { doImport(false); };
+  $('export').onclick = function () {
+    var csv = toCSV(state.quotes);
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'supplier-quotes.csv'; document.body.appendChild(a); a.click(); a.remove();
+    $('csvbox').hidden = false; $('csvText').value = csv; $('csvMsg').textContent = 'Downloaded supplier-quotes.csv (also shown above).';
+  };
+}
+
+/* ---------- Tests (?test) ---------- */
+function runTests() {
+  var out = [], pass = 0, fail = 0;
+  function ok(name, cond, detail) { if (cond) { pass++; out.push('PASS  ' + name); } else { fail++; out.push('FAIL  ' + name + (detail ? '  -> ' + detail : '')); } }
+  function near(a, b, tol) { return Math.abs(a - b) <= (tol == null ? 1e-6 : tol); }
+  var q = { unitPrice: 6, breaks: '1000:4.5; 250:5.5; 500:5', moq: 250, shipMode: 'flat', ship: 100, setup: 200, setupOnce: false, lead: 20, depositPct: 0, discPct: 0, discDays: 0, netDays: 0, defectPct: 0, covered: true };
+
+  // price breaks
+  ok('price break: below first tier uses base', unitPriceFor(q, 100).price === 6);
+  ok('price break: exactly at tier qty uses tier (>=)', unitPriceFor(q, 500).price === 5);
+  ok('price break: between tiers uses lower tier', unitPriceFor(q, 999).price === 5);
+  ok('price break: unsorted input sorted, top tier', unitPriceFor(q, 5000).price === 4.5);
+  ok('parseBreaks tolerates "1,000 : $4.40"', parseBreaks('1,000 : $4.40')[0].min === 1000 && parseBreaks('1,000 : $4.40')[0].price === 4.4);
+
+  // landed cost
+  var N = { qty: 500, annual: 500, coc: 0, deadline: 30, handling: 0, leadWeight: 0, qualWeight: 1 };
+  var e = evaluateQuote(q, N);
+  ok('landed cost flat freight: 500×5 + 100 + 200 = 2800', near(e.landed, 2800), e.landed);
+  var e2 = evaluateQuote(Object.assign({}, q, { shipMode: 'unit', ship: 0.4 }), N);
+  ok('landed cost per-unit freight: 2500 + 200 + 200 = 2900', near(e2.landed, 2900), e2.landed);
+  ok('cost of capital 0 → terms effect 0', near(e.termsEffect, 0));
+
+  // implied rate 2/10 net 30
+  var ir = impliedDiscountRate(2, 10, 30);
+  ok('2/10 net 30 implied rate = 0.02/0.98 × 365/20 ≈ 37.24%', near(ir, 0.372449, 1e-5), ir);
+  ok('1/10 net 60 implied rate ≈ 7.37%', near(impliedDiscountRate(1, 10, 60), 0.01 / 0.99 * 365 / 50, 1e-9));
+  ok('no discount → null', impliedDiscountRate(0, 10, 30) === null && impliedDiscountRate(2, 30, 30) === null);
+  var tq = Object.assign({}, q, { discPct: 2, discDays: 10, netDays: 30 });
+  ok('take 2/10 n30 at 10% cost of capital', termsPV(tq, 1000, 10).take === true);
+  ok('skip 2/10 n30 at 40% cost of capital', termsPV(tq, 1000, 40).take === false);
+  var t1 = termsPV(Object.assign({}, q, { netDays: 30 }), 1000, 10);
+  ok('net 30 at 10%: PV = 1000/(1+0.1×30/365)', near(t1.pv, 1000 / (1 + 0.1 * 30 / 365)), t1.pv);
+  var t2 = termsPV(Object.assign({}, q, { depositPct: 50, netDays: 30 }), 1000, 10);
+  ok('50% deposit: PV = 500 + 500/(1+0.1×30/365)', near(t2.pv, 500 + 500 / (1 + 0.1 * 30 / 365)));
+  var t3 = termsPV(tq, 1000, 10);
+  ok('discount taken: PV = 980/(1+0.1×10/365)', near(t3.pv, 980 / (1 + 0.1 * 10 / 365)));
+
+  // defects
+  var ed = evaluateQuote(Object.assign({}, q, { defectPct: 4, covered: false }), Object.assign({}, N, { handling: 1 }));
+  ok('uncovered defects: 4% × 500 × (1 + 5.2 landed/unit) = 124', near(ed.defectCost, 124), ed.defectCost);
+  var ec = evaluateQuote(Object.assign({}, q, { defectPct: 4, covered: true }), Object.assign({}, N, { handling: 1 }));
+  ok('covered defects: handling only = 20', near(ec.defectCost, 20), ec.defectCost);
+
+  // annualization of one-time tooling
+  var once = evaluateQuote(Object.assign({}, q, { setupOnce: true }), Object.assign({}, N, { annual: 2000 }));
+  ok('one-time tooling spread over annual volume: (4×2600 + 200)/2000 = 5.30', near(once.effUnit, 5.3), once.effUnit);
+  var rec = evaluateQuote(q, Object.assign({}, N, { annual: 2000 }));
+  ok('recurring setup charged each order: 4×2800/2000 = 5.60', near(rec.effUnit, 5.6), rec.effUnit);
+
+  // disqualification
+  ok('DQ: below MOQ', evaluateQuote(q, Object.assign({}, N, { qty: 200 })).dq === true);
+  ok('not DQ: exactly at MOQ', evaluateQuote(q, Object.assign({}, N, { qty: 250 })).dq === false);
+  ok('DQ: lead 20 > deadline 19', evaluateQuote(q, Object.assign({}, N, { deadline: 19 })).dq === true);
+  ok('not DQ: lead 20 = deadline 20', evaluateQuote(q, Object.assign({}, N, { deadline: 20 })).dq === false);
+  var both = evaluateQuote(Object.assign({}, q, { lead: 40 }), Object.assign({}, N, { qty: 100 }));
+  ok('DQ gives both reasons', both.reasons.length === 2, both.reasons.join(' | '));
+
+  // ranking
+  var cheapLate = Object.assign({}, q, { name: 'cheap-late', unitPrice: 1, breaks: '', lead: 60 });
+  var cheapMOQ = Object.assign({}, q, { name: 'cheap-moq', unitPrice: 1, breaks: '', moq: 10000 });
+  var mid = Object.assign({}, q, { name: 'mid', unitPrice: 4, breaks: '' });
+  var hi = Object.assign({}, q, { name: 'hi', unitPrice: 5, breaks: '' });
+  var R = rankQuotes([hi, cheapLate, mid, cheapMOQ], N);
+  ok('ranking: disqualified cheaper quotes never win', R.ranked[0].q.name === 'mid', R.ranked.map(function (x) { return x.q.name; }).join(','));
+  ok('ranking: order mid < hi, 2 DQ', R.ranked.length === 2 && R.ranked[1].q.name === 'hi' && R.dq.length === 2);
+  var Rw = rankQuotes([Object.assign({}, mid, { lead: 30 }), Object.assign({}, hi, { lead: 5 })], Object.assign({}, N, { leadWeight: 100 }));
+  ok('ranking: lead-time weight can flip winner', Rw.ranked[0].q.name === 'hi');
+
+  // sample scenario sanity
+  var S = rankQuotes(SAMPLE.quotes, SAMPLE.needs);
+  ok('sample: Northgate DQ on MOQ, Pacific Loom DQ on deadline', S.dq.length === 2 &&
+    S.dq.some(function (x) { return /Northgate/.test(x.q.name) && /MOQ/.test(x.reasons[0]); }) &&
+    S.dq.some(function (x) { return /Pacific/.test(x.q.name) && /deadline/.test(x.reasons[0]); }));
+  var S2 = rankQuotes(SAMPLE.quotes, Object.assign({}, SAMPLE.needs, { qty: 1000 }));
+  ok('sample: winner changes at 1,000 units', S2.ranked[0].q.name !== S.ranked[0].q.name, S.ranked[0].q.name + ' vs ' + S2.ranked[0].q.name);
+
+  // CSV round trip
+  var rt = parseCSV(toCSV(SAMPLE.quotes));
+  ok('CSV round trip preserves quotes', JSON.stringify(rt) === JSON.stringify(SAMPLE.quotes), JSON.stringify(rt[0]));
+
+  var summary = (fail ? 'FAIL' : 'PASS') + ' ' + pass + '/' + (pass + fail);
+  document.title = summary + ' · Supplier comparison tests';
+  var pre = $('testout'); pre.hidden = false;
+  pre.textContent = summary + '\n\n' + out.join('\n') + '\n\nSample winner at 500: ' + S.ranked[0].q.name + ' ' + S.ranked[0].effUnit.toFixed(4) +
+    '\n' + S.ranked.map(function (x) { return '  ' + x.q.name + ' effUnit=' + x.effUnit.toFixed(4) + ' order=' + x.effectiveOrder.toFixed(2); }).join('\n') +
+    '\nSample winner at 1000: ' + S2.ranked[0].q.name + '\n' + S2.ranked.map(function (x) { return '  ' + x.q.name + ' effUnit=' + x.effUnit.toFixed(4); }).join('\n');
+}
+
+/* ---------- Boot ---------- */
+state = load();
+bind();
+renderAll();
+if (/[?&]test\b/.test(location.search)) runTests();
+</script>
+</body>
+</html>

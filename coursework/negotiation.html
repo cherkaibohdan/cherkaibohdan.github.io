@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data center negotiation · Bohdan Cherkai</title>
+<meta name="theme-color" content="#070d18">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#070d18; --ink:#ece7da; --muted:#8e9bb0; --rule:rgba(236,231,218,0.13); --gold:#d2ac62; --mono:"Geist Mono", ui-monospace, Menlo, monospace; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Geist", ui-sans-serif, system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 1.25rem clamp(1.25rem, 4vw, 2.5rem) 4rem; }
+  .wide { max-width: 60rem; }
+  a { color: inherit; text-decoration-color: var(--gold); text-underline-offset: 0.22em; }
+  a:hover { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .back { font-size: 0.9375rem; color: var(--muted); text-decoration: none; }
+  .kicker { margin: 2.5rem 0 0.3rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--gold); }
+  h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; }
+  .lede { margin: 0.8rem 0 0; font-size: 1.1875rem; color: var(--muted); max-width: 40rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0 0; }
+  .btn { display: inline-block; padding: 0.6rem 1rem; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font-weight: 500; font-size: 0.9375rem; border-radius: 3px; }
+  .btn:hover { background: var(--gold); color: var(--bg); }
+  .btn.quiet { border-color: var(--rule); color: var(--ink); }
+  .btn.quiet:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
+  h2 { margin: 3rem 0 0.9rem; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.015em; }
+  h3 { margin: 2rem 0 0.6rem; font-size: 1.0625rem; font-weight: 600; }
+  h4 { margin: 1.5rem 0 0.4rem; font-size: 1rem; font-weight: 600; color: var(--muted); }
+  p { margin: 0 0 1rem; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.2rem; }
+  li { margin: 0.25rem 0; }
+  code { font-family: var(--mono); font-size: 0.85em; color: var(--gold); }
+  pre { font-family: var(--mono); font-size: 0.8125rem; line-height: 1.5; background: rgba(236,231,218,0.04); border: 1px solid var(--rule); padding: 1rem; overflow-x: auto; }
+  blockquote { margin: 0 0 1rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 2px solid var(--gold); color: var(--muted); }
+  .facts { margin: 1.5rem 0 0; display: grid; grid-template-columns: 9rem 1fr; border-top: 1px solid var(--rule); }
+  .facts dt, .facts dd { margin: 0; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  .facts dt { color: var(--muted); font-size: 0.9375rem; }
+  @media (max-width: 32rem) { .facts { grid-template-columns: 1fr; } .facts dt { border-bottom: 0; padding-bottom: 0; } }
+  .table { overflow-x: auto; margin: 0 0 1.25rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--muted); font-weight: 500; }
+  .doc { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  audio { width: 100%; margin: 1.5rem 0 0; }
+  .note { font-size: 0.9375rem; color: var(--muted); }
+  footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#builds">← Bohdan Cherkai</a>
+
+<p class="kicker">Assignment, Oct 15</p>
+<h1>Data center negotiation: Project Rivergate</h1>
+<p class="lede">A four-party negotiation over a proposed data center. I represented the utility, Dominion Energy, against Microsoft, the residents, and the City of Richmond.</p>
+<div class="actions">
+  <a class="btn quiet" href="data-center-negotiation-brief.docx" download>Download the brief (Word)</a>
+</div>
+<div class="doc">
+<h3>Project Rivergate: Dominion Energy Prep Brief</h3>
+<h3>Marcus Bennett, Dominion Energy delegation</h3>
+<h3>Mandate and alternative</h3>
+<p>I fund dependable grid infrastructure and make early service deliverable, without leaving Dominion with stranded costs. If there is no deal, standard service (power at month 36) is worth 45 points to me, so I accept only a deal above 45 (above 49 if the residents oppose).</p>
+<h3>Top three priorities</h3>
+<ul>
+<li><strong>Issue 2, commitment and security: </strong>a long term, a high exit fee, and cash-like security (0 to 30 points).</li>
+<li><strong>Issue 3, early service with independent audits (issue 6): </strong>without 6B or 6C, 3C falls from 30 to 12 points.</li>
+<li><strong>Issue 1, grid cost: </strong>I prefer 1B, where Microsoft pays all direct costs and half of the shared costs.</li>
+</ul>
+<h3>Facts</h3>
+<ul>
+<li><strong>Public: </strong>Grid works cost $240m ($180m direct, $60m shared). Default firm service starts at month 36, and earlier service requires verified flexibility.</li>
+<li><strong>Private: </strong>Option 3C earns me 30 points only when paired with 6B or 6C. With 6A it earns 12.</li>
+</ul>
+<h3>Proposed package</h3>
+<div class="table"><table><tr><th><strong>Issue</strong></th><th><strong>Code</strong></th><th><strong>Points</strong></th><th><strong>Reason</strong></th></tr><tr><td>1 Grid allocation</td><td>1B</td><td>25</td><td>Microsoft pays its own costs; Dominion keeps a shared stake</td></tr><tr><td>2 Commitment and security</td><td>2C</td><td>30</td><td>Longest term and cash security guard against stranded costs</td></tr><tr><td>3 Service and flexibility</td><td>3C</td><td>30</td><td>Earliest service, if Microsoft can cut load</td></tr><tr><td>4 Water and cooling</td><td>4B</td><td>10</td><td>Keeps load flexibility workable</td></tr><tr><td>5 Jobs and development</td><td>5B</td><td>0</td><td>Neutral; jobs do not affect my mandate</td></tr><tr><td>6 Community enforcement</td><td>6B</td><td>5</td><td>Audits verify curtailment; needed for 3C</td></tr></table></div>
+<p>Total: 100 points. If Microsoft rejects 2C, my fallback is 2B, for 95 points. If I cannot get 6B or 6C, I switch from 3C to 3B (20 points), because 3C with 6A is worth only 12.</p>
+<p><strong>Trades and alliances </strong>(alliances are assumptions to test). Microsoft is my likely partner on issue 3 but my main opponent on issues 1 and 2, so I give ground on issue 2 before issue 3. I will not support closed-loop cooling (4C) until Microsoft certifies its load reduction. As a water compromise, I would back hybrid (4B) if Microsoft works with me on security. I expect Richmond to favor a long commitment, since it protects its tax base. An opposed deal costs me 4 points versus 12 for Microsoft and 15 for Richmond, so I can wait longer than they can.</p>
+<div class="table"><table><tr><th><strong>Concession</strong></th><th><strong>Cost</strong></th><th><strong>What I ask in return</strong></th><th><strong>Likely ally</strong></th></tr><tr><td>2B instead of 2C</td><td>5 points</td><td>Microsoft keeps 3C with 6B or 6C and delivers the letter of credit before service</td><td>Microsoft</td></tr><tr><td>6C instead of 6B</td><td>3 points</td><td>The residents support a package with 3C and the security terms</td><td>Residents</td></tr><tr><td>Any jobs package</td><td>0 points</td><td>Richmond and the residents back 1B and the security terms</td><td>Richmond, residents</td></tr></table></div>
+<h3>Possible concession</h3>
+<p>My main concessions are 2B instead of 2C and 6C instead of 6B, each conditional on the returns above. Jobs do not affect my mandate, so I can support whichever package Richmond and the residents prefer.</p>
+<h3>Question for another party</h3>
+<p>To Microsoft: with your chosen cooling, what load reduction can you reliably certify at 150 MW and at 300 MW? I ask because 3C requires 35% and closed-loop cooling adds electrical demand.</p>
+<h3>Promise needing enforcement</h3>
+<p>Microsoft’s curtailment commitment (30 minutes’ notice, up to eight four-hour events a year) and delivery of security before service, enforced through independent audits (6B or 6C), the $10m performance bond, and $1m plus replacement costs per missed event. Any material information I receive directly from the instructor goes to all four delegations in writing before filing.</p>
+</div>
+<footer>BUS 3221 Managing AI, Washington and Lee University, fall 2026.</footer>
+</div>
+</body>
+</html>

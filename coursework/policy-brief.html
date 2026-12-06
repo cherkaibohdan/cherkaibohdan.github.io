@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI law and politics brief · Bohdan Cherkai</title>
+<meta name="theme-color" content="#070d18">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#070d18; --ink:#ece7da; --muted:#8e9bb0; --rule:rgba(236,231,218,0.13); --gold:#d2ac62; --mono:"Geist Mono", ui-monospace, Menlo, monospace; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Geist", ui-sans-serif, system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 1.25rem clamp(1.25rem, 4vw, 2.5rem) 4rem; }
+  .wide { max-width: 60rem; }
+  a { color: inherit; text-decoration-color: var(--gold); text-underline-offset: 0.22em; }
+  a:hover { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .back { font-size: 0.9375rem; color: var(--muted); text-decoration: none; }
+  .kicker { margin: 2.5rem 0 0.3rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--gold); }
+  h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; }
+  .lede { margin: 0.8rem 0 0; font-size: 1.1875rem; color: var(--muted); max-width: 40rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0 0; }
+  .btn { display: inline-block; padding: 0.6rem 1rem; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font-weight: 500; font-size: 0.9375rem; border-radius: 3px; }
+  .btn:hover { background: var(--gold); color: var(--bg); }
+  .btn.quiet { border-color: var(--rule); color: var(--ink); }
+  .btn.quiet:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
+  h2 { margin: 3rem 0 0.9rem; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.015em; }
+  h3 { margin: 2rem 0 0.6rem; font-size: 1.0625rem; font-weight: 600; }
+  h4 { margin: 1.5rem 0 0.4rem; font-size: 1rem; font-weight: 600; color: var(--muted); }
+  p { margin: 0 0 1rem; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.2rem; }
+  li { margin: 0.25rem 0; }
+  code { font-family: var(--mono); font-size: 0.85em; color: var(--gold); }
+  pre { font-family: var(--mono); font-size: 0.8125rem; line-height: 1.5; background: rgba(236,231,218,0.04); border: 1px solid var(--rule); padding: 1rem; overflow-x: auto; }
+  blockquote { margin: 0 0 1rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 2px solid var(--gold); color: var(--muted); }
+  .facts { margin: 1.5rem 0 0; display: grid; grid-template-columns: 9rem 1fr; border-top: 1px solid var(--rule); }
+  .facts dt, .facts dd { margin: 0; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  .facts dt { color: var(--muted); font-size: 0.9375rem; }
+  @media (max-width: 32rem) { .facts { grid-template-columns: 1fr; } .facts dt { border-bottom: 0; padding-bottom: 0; } }
+  .table { overflow-x: auto; margin: 0 0 1.25rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--muted); font-weight: 500; }
+  .doc { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  audio { width: 100%; margin: 1.5rem 0 0; }
+  .note { font-size: 0.9375rem; color: var(--muted); }
+  footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#builds">← Bohdan Cherkai</a>
+
+<p class="kicker">Assignment, Oct 29</p>
+<h1>Amending the AI LEAD Act</h1>
+<p class="lede">A policy memo for a mock Senate hearing: support S. 2937, with one amendment that makes companies building AI products for minors on another company's model responsible for the safeguards they control.</p>
+<div class="actions">
+  <a class="btn quiet" href="ai-policy-brief.docx" download>Download the memo (Word)</a>
+</div>
+<div class="doc">
+<h3>MEMORANDUM</h3>
+<h3>To: Senate Judiciary Committee staff</h3>
+<h3>From: Bohdan Cherkai</h3>
+<h3>Date: October 31, 2026</h3>
+<p><strong>Re:</strong> Amending the AI LEAD Act (S. 2937)</p>
+<h3>Recommendation</h3>
+<p>The office should support the AI LEAD Act with one amendment: companies that build AI products for minors on another company&#x27;s model should owe reasonable care for the safeguards they control. Senators Durbin and Hawley introduced S. 2937 on September 29, 2025, and it remains in the Senate Judiciary Committee (Congress.gov).</p>
+<h3>Background</h3>
+<p>Seventy-two percent of U.S. teens have used an AI companion (Common Sense Media). In 2024, fourteen-year-old Sewell Setzer III died by suicide after months of talking with a Character.AI chatbot. His mother&#x27;s product liability suit largely survived dismissal and later settled confidentially (<em>Garcia v. Character Technologies</em>; AP).</p>
+<p>Some scholars argue courts should develop AI liability &quot;one case, one controversy, and one insight at a time&quot; (Dickinson, quoted in Lepore). However, because <em>Garcia</em> ended in a private settlement, other companies learned little about what the law expects. S. 2937 addresses this with a federal standard.</p>
+<h3>The problem with the current text</h3>
+<p>A broad assumption in the bill is that every company fits clearly into either the &quot;developer&quot; or the &quot;deployer&quot; category. Character.AI, which built its own model, fits the first. However, many apps for young people are built by small companies on a licensed model, and these companies decide who the app targets, whether it checks ages, and how it responds when a user says something alarming.</p>
+<p>For such a company, the bill can be read two ways. On one reading, it is a developer, since the bill covers anyone who &quot;designs, codes, [or] produces&quot; an AI system, including one &quot;integrated into&quot; other software (§3(1)(B), §3(6)). This would make a startup strictly liable for a model it did not build and cannot inspect. On the other reading, it is a deployer, liable only if it substantially modifies the model or misuses it &quot;contrary to its intended use,&quot; which the developer defines (§102). Also, if the developer is solvent, the court must dismiss the deployer (§302(b)). A company marketing to children could then avoid liability, depending mostly on its vendor&#x27;s terms of service.</p>
+<p>This affects my own work. I co-founded Terra, a company that builds software for cave explorers, including a tool that flags possible cave entrances in elevation data. Since the bill covers any &quot;statistical&quot; model that makes &quot;recommendations&quot; (§3(1)), our tool likely makes us a developer. If we added a feature built on another company&#x27;s model, our category would be unclear.</p>
+<h3>Proposed amendment</h3>
+<p>Add a new §102(d): &quot;A deployer of a covered product directed to minors, or with actual knowledge that a user is a minor, shall exercise reasonable care in safeguards within its control, including age assurance, escalation to human assistance in a crisis, and testing in the deployed context. A deployer that fails to do so shall not be dismissed under section 302(b).&quot;</p>
+<p>The trigger is borrowed from COPPA, keeping general-purpose apps outside the duty. Developers remain liable for their models, and §302(c) divides damages by fault.</p>
+<h3>Effects and costs</h3>
+<p>Instead of relying on the model provider, startups would have to test the product with actual users and ensure a crisis reaches a human. At Terra, we decided our tool&#x27;s score would only mean &quot;worth reviewing,&quot; never that a site is a cave or safe to enter. A model provider could not have made that decision for us.</p>
+<p>Stripe Identity charges $1.50 per verification, so checking 100,000 users would cost roughly $150,000 before testing and staffing (Stripe). Age checks also collect adults&#x27; data. These costs are acceptable because they fall only on companies that serve children.</p>
+<h3>Objections</h3>
+<p>The strongest objection is that the sponsors intentionally placed liability on developers, who understand their models and can pay. Elizabeth Nolan Brown warns that under broader liability, &quot;some companies—especially smaller ones—would judge the legal risks too great&quot; (Brown). Teens might then move to less careful apps.</p>
+<p>As a small-company founder, I take this seriously. However, the amendment only requires reasonable care for decisions the deployer makes. If a company cannot make its app reasonably safe for a fourteen-year-old, it should not market the app to one.</p>
+<p>As a compromise, I would support protecting companies that follow established child-safety guidelines and giving small businesses more time to comply. But companies marketing AI to children should not be automatically dismissed from lawsuits.</p>
+<h3>Conclusion</h3>
+<p>On the whole, S. 2937 is a strong starting point, and this amendment would make the companies closest to young users responsible for their own choices.</p>
+<h3>References</h3>
+<ul>
+<li>S. 2937, AI LEAD Act, 119th Cong. (2025). Congress.gov. https://www.congress.gov/bill/119th-congress/senate-bill/2937</li>
+<li>Brown, E. N. (2026, January 19). &quot;Does Section 230 Protect AI?&quot; <em>Reason</em>. https://reason.com/2026/01/19/does-section-230-protect-ai/</li>
+<li>Lepore, J. (2026, September 28). &quot;Is A.I. Above the Law?&quot; <em>The New Yorker</em>. https://www.newyorker.com/magazine/2026/09/28/is-ai-above-the-law</li>
+<li>Common Sense Media. (2025). <em>Talk, Trust, and Trade-offs: How and Why Teens Use AI Companions.</em> https://www.commonsensemedia.org</li>
+<li><em>	•</em><em>	Garcia v. Character Technologies, Inc.</em>, No. 6:24-cv-1903 (M.D. Fla. May 21, 2025) (order on motions to dismiss).</li>
+<li>Associated Press. (2026, January). &quot;Google and chatbot maker Character to settle lawsuit alleging chatbot pushed teen to suicide.&quot; https://wtop.com/national/2026/01/google-and-chatbot-maker-character-to-settle-lawsuit-alleging-chatbot-pushed-teen-to-suicide/</li>
+<li>Stripe. &quot;Pricing: Identity.&quot; https://stripe.com/pricing (accessed October 31, 2026).</li>
+<li>Children&#x27;s Online Privacy Protection Act of 1998, 15 U.S.C. §§ 6501–6506.</li>
+</ul>
+<h3>AI use statement</h3>
+<p>I used Claude to analyze the bill, search for relevant sources online, and draft and edit this brief. I take responsibility for the claims I submit</p>
+</div>
+<footer>BUS 3221 Managing AI, Washington and Lee University, fall 2026.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threshold · a small game · Bohdan Cherkai</title>
+<meta name="description" content="Threshold: an original two-player board game about neurons crossing threshold, with an automated opponent. A BUS 3221 Managing AI class build.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070d18;
+    --ink: #ece7da;
+    --muted: #8e9bb0;
+    --rule: rgba(236, 231, 218, 0.13);
+    --gold: #d2ac62;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --gap: clamp(4px, 1.2vw, 8px);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--ink); text-decoration-color: var(--rule); text-underline-offset: 0.2em; }
+  a:hover { text-decoration-color: var(--gold); }
+  .wrap { max-width: 44rem; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem; }
+  .back { display: inline-block; margin-top: 1.5rem; font-size: 0.9375rem; color: var(--muted); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  header { margin-top: clamp(1.5rem, 4vh, 2.25rem); }
+  .kicker { font-family: var(--mono); font-size: 0.8125rem; color: var(--gold); margin: 0; }
+  h1 { margin: 0.35rem 0 0; font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; }
+  .rules { margin: 1.1rem 0 0; padding: 0; list-style: none; counter-reset: r; color: var(--ink); }
+  .rules li { counter-increment: r; position: relative; padding-left: 1.8rem; margin: 0.3rem 0; font-size: 0.9875rem; }
+  .rules li::before { content: counter(r); position: absolute; left: 0; top: 0.05rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--gold); }
+  .rules em { font-style: normal; color: var(--gold); }
+
+  .game { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; font-size: 0.9375rem; color: var(--muted); }
+  .seg { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .seg button, .restart {
+    font: inherit; font-size: 0.875rem; color: var(--muted); background: none;
+    border: 1px solid var(--rule); border-radius: 999px; padding: 0.2rem 0.75rem; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+  .seg button:hover, .restart:hover { color: var(--ink); border-color: rgba(236,231,218,0.4); }
+  .seg button[aria-pressed="true"]:hover { color: var(--bg); }
+  .restart { margin-left: auto; color: var(--ink); }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .status { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 1rem 0 0.8rem; }
+  .turn { font-size: 1rem; min-height: 1.55em; }
+  .turn .dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.5rem; vertical-align: 0.05rem; }
+  .turn .dot.you { background: var(--gold); }
+  .turn .dot.ai { border: 1.5px solid var(--ink); }
+  .score { font-family: var(--mono); font-size: 0.9375rem; color: var(--muted); white-space: nowrap; }
+  .score b { font-weight: 500; color: var(--ink); }
+  .score .y { color: var(--gold); }
+
+  .board {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--gap);
+    width: min(100%, 27rem); aspect-ratio: 1; margin: 0 auto;
+    touch-action: manipulation;
+  }
+  .cell {
+    position: relative; appearance: none; border: 0; padding: 0; margin: 0;
+    background: rgba(236,231,218,0.035); border-radius: 6px; cursor: pointer;
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .cell[aria-disabled="true"] { cursor: default; }
+  .cell:not([aria-disabled="true"]):hover, .cell:focus-visible { background: rgba(210,172,98,0.09); outline: none; box-shadow: inset 0 0 0 1px rgba(210,172,98,0.55); }
+  /* the neuron body */
+  .cell .soma {
+    position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0.18); background: rgba(236,231,218,0.16);
+    transition: transform 0.22s ease; z-index: 2;
+  }
+  .cell.p1 .soma { transform: translate(-50%, -50%) scale(1); background: var(--gold); }
+  .cell.p2 .soma { transform: translate(-50%, -50%) scale(1); background: var(--bg); box-shadow: inset 0 0 0 2px var(--ink); }
+  .cell.last .soma::after {
+    content: ""; position: absolute; inset: -22%; border-radius: 50%; border: 1px solid currentColor; opacity: 0.55;
+  }
+  .cell.p1.last { color: var(--gold); }
+  .cell.p2.last { color: var(--ink); }
+  .cell.flash .soma { animation: flip 0.6s ease; }
+  @keyframes flip { 0% { transform: translate(-50%,-50%) scale(1.35); } 100% { transform: translate(-50%,-50%) scale(1); } }
+  /* preview: what a hovered move would flip */
+  .cell.would-flip { box-shadow: inset 0 0 0 1.5px var(--gold); }
+  .cell.would-flip .soma { box-shadow: inset 0 0 0 2px var(--gold); }
+  /* synapses between same-owner neighbours */
+  .syn { position: absolute; z-index: 1; display: none; pointer-events: none; }
+  .syn.r { left: 50%; top: calc(50% - 1px); height: 2px; width: calc(100% + var(--gap)); }
+  .syn.d { top: 50%; left: calc(50% - 1px); width: 2px; height: calc(100% + var(--gap)); }
+  .cell.p1 .syn.on { display: block; background: rgba(210,172,98,0.7); }
+  .cell.p2 .syn.on { display: block; background: rgba(236,231,218,0.45); }
+
+  .msg { margin: 1rem 0 0; text-align: center; font-size: 0.9375rem; color: var(--muted); min-height: 1.55em; }
+  .msg b { color: var(--ink); font-weight: 500; }
+  .keys { margin: 0.25rem 0 0; text-align: center; font-size: 0.8125rem; color: var(--muted); }
+  .keys kbd { font-family: var(--mono); font-size: 0.75rem; border: 1px solid var(--rule); border-radius: 4px; padding: 0 0.3rem; }
+
+  .about { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  .about h2 { margin: 0 0 0.75rem; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
+  .about p { margin: 0 0 0.9rem; font-size: 0.9875rem; }
+  .about .label { color: var(--gold); font-family: var(--mono); font-size: 0.8125rem; display: block; margin-bottom: 0.1rem; }
+  #test-out { display: none; margin-top: 2rem; padding: 1rem; border: 1px solid var(--rule); font-family: var(--mono); font-size: 0.8125rem; white-space: pre-wrap; color: var(--ink); }
+  #test-out.show { display: block; }
+  @media (max-width: 30rem) {
+    .restart { margin-left: 0; }
+    .status { flex-direction: column; gap: 0.15rem; }
+    .keys { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cell .soma { transition: none; } .cell.flash .soma { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#builds">← Bohdan Cherkai</a>
+
+  <header>
+    <p class="kicker">BUS 3221 · build · Sept 15</p>
+    <h1>Threshold</h1>
+    <ol class="rules">
+      <li>Take turns firing one quiet neuron on the 6×6 grid. It becomes yours.</li>
+      <li>An enemy neuron touching the one you fired <em>flips to you</em> if it now touches at least two of yours and more of yours than of its own (up, down, left, right).</li>
+      <li>Flips do not chain. When the grid is full, whoever holds more neurons wins; 18–18 is a draw.</li>
+    </ol>
+  </header>
+
+  <section class="game" aria-label="Game">
+    <div class="controls">
+      <span class="seg" role="group" aria-label="Difficulty">Opponent
+        <button type="button" data-diff="easy" aria-pressed="false">Easy</button>
+        <button type="button" data-diff="hard" aria-pressed="true">Hard</button>
+      </span>
+      <span class="seg" role="group" aria-label="Who moves first">First
+        <button type="button" data-first="1" aria-pressed="true">You</button>
+        <button type="button" data-first="-1" aria-pressed="false">Machine</button>
+      </span>
+      <button type="button" class="restart" id="restart">New game</button>
+    </div>
+
+    <div class="status">
+      <div class="turn" id="turn" aria-live="polite"></div>
+      <div class="score" id="score"></div>
+    </div>
+
+    <div class="board" id="board" role="grid" aria-label="Threshold board, 6 by 6"></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <p class="keys">Click or tap a square. Keyboard: <kbd>←↑→↓</kbd> move, <kbd>Enter</kbd> fire, <kbd>N</kbd> new game.</p>
+  </section>
+
+  <section class="about">
+    <h2>About this build</h2>
+    <p><span class="label">Rules</span>Threshold is an original placement game. Each neuron you fire can recruit neighbouring enemy neurons, but only when your side clearly outnumbers theirs around that neuron. Clusters protect themselves, so the game is about building connected groups while cutting into thin enemy lines. Gold dots are yours; hollow rings are the machine's; lines show same-side connections. Hover or focus a square to preview which neurons it would flip.</p>
+    <p><span class="label">Opponent</span><b>Easy</b> is greedy: it looks one move ahead, takes whichever move gains the most neurons right now, and breaks ties at random. <b>Hard</b> runs a minimax search with alpha-beta pruning: four moves deep early, five in the middle game, and a complete search once ten squares remain, which takes under a tenth of a second. It scores positions by neuron count plus a bonus for neurons that have friendly neighbours, because connected neurons are harder to flip. Both only ever choose from the list of legal moves the rules engine produces.</p>
+    <p id="broke"><span class="label">What broke and how I fixed it</span>My first self-test run reported 20 of 21 checks passing. The failure was &ldquo;flips do not chain&rdquo;: I had built a test position where the second enemy neuron also touched the neuron being fired, so it flipped by the normal rule, not by a chain. The engine was right and my test was wrong. I rebuilt the position so the second neuron touches only the one that flips, and all 21 checks now pass. Then I checked balance: in 40 Hard-vs-Hard games the first mover won 14, lost 12 and drew 14, so going first is not a big edge. Screenshots caught one visual bug too: in a headless-browser capture, neurons the machine had just flipped drew as dark blobs with no outline. I stopped animating the outline and colour so a flipped neuron shows its new owner immediately. Hard won all 20 games against Easy.</p>
+    <p style="color:var(--muted);font-size:0.875rem">Logic and rendering are separated in one file. Add <a href="?test"><code style="font-family:var(--mono)">?test</code></a> to the URL to run the self-tests.</p>
+  </section>
+
+  <pre id="test-out"></pre>
+</div>
+
+<script>
+/* =========================================================================
+   GAME LOGIC — pure functions, no DOM access.
+   Players: 1 (human by default) and -1 (machine). Board: array of 36 ints.
+   ========================================================================= */
+const Game = (() => {
+  const N = 6, SIZE = N * N;
+  const NEIGHBORS = [];
+  for (let i = 0; i < SIZE; i++) {
+    const r = Math.floor(i / N), c = i % N, out = [];
+    if (r > 0) out.push(i - N);
+    if (r < N - 1) out.push(i + N);
+    if (c > 0) out.push(i - 1);
+    if (c < N - 1) out.push(i + 1);
+    NEIGHBORS.push(out);
+  }
+
+  function initialState(first = 1) {
+    return { board: new Array(SIZE).fill(0), toMove: first, last: -1, flipped: [] };
+  }
+
+  function isOver(s) { return s.board.indexOf(0) === -1; }
+
+  function legalMoves(s) {
+    if (isOver(s)) return [];
+    const out = [];
+    for (let i = 0; i < SIZE; i++) if (s.board[i] === 0) out.push(i);
+    return out;
+  }
+
+  // Which enemy neurons would flip if `player` fired `idx` on `board`.
+  function flipsFor(board, idx, player) {
+    const flips = [];
+    for (const n of NEIGHBORS[idx]) {
+      if (board[n] !== -player) continue;
+      let mine = 0, theirs = 0;
+      for (const m of NEIGHBORS[n]) {
+        const v = m === idx ? player : board[m];
+        if (v === player) mine++;
+        else if (v === -player) theirs++;
+      }
+      if (mine >= 2 && mine > theirs) flips.push(n);
+    }
+    return flips;
+  }
+
+  function applyMove(s, idx) {
+    if (!Number.isInteger(idx) || idx < 0 || idx >= SIZE || s.board[idx] !== 0) {
+      throw new Error("Illegal move: " + idx);
+    }
+    const board = s.board.slice();
+    const flips = flipsFor(board, idx, s.toMove);
+    board[idx] = s.toMove;
+    for (const f of flips) board[f] = s.toMove;
+    return { board, toMove: -s.toMove, last: idx, flipped: flips };
+  }
+
+  function score(s) {
+    let p1 = 0, p2 = 0;
+    for (const v of s.board) { if (v === 1) p1++; else if (v === -1) p2++; }
+    return { p1, p2 };
+  }
+
+  // null = game still running; 1 or -1 = winner; 0 = draw.
+  function winner(s) {
+    if (!isOver(s)) return null;
+    const { p1, p2 } = score(s);
+    return p1 > p2 ? 1 : p2 > p1 ? -1 : 0;
+  }
+
+  // Heuristic from `player`'s point of view.
+  function evaluate(board, player) {
+    let v = 0;
+    for (let i = 0; i < SIZE; i++) {
+      const o = board[i];
+      if (!o) continue;
+      let friends = 0;
+      for (const n of NEIGHBORS[i]) if (board[n] === o) friends++;
+      v += o * (10 + 2 * Math.min(friends, 2));
+    }
+    return v * player;
+  }
+
+  // Negamax with alpha-beta. Returns value from s.toMove's perspective.
+  function negamax(s, depth, alpha, beta) {
+    const w = winner(s);
+    if (w !== null) return w === 0 ? 0 : (w === s.toMove ? 10000 : -10000) + (w === s.toMove ? depth : -depth);
+    if (depth === 0) return evaluate(s.board, s.toMove);
+    const moves = orderedMoves(s);
+    let best = -Infinity;
+    for (const m of moves) {
+      const val = -negamax(applyMove(s, m), depth - 1, -beta, -alpha);
+      if (val > best) best = val;
+      if (best > alpha) alpha = best;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+
+  function orderedMoves(s) {
+    return legalMoves(s)
+      .map(m => [m, flipsFor(s.board, m, s.toMove).length])
+      .sort((a, b) => b[1] - a[1])
+      .map(x => x[0]);
+  }
+
+  // rng: function returning [0,1). Always returns an element of legalMoves(s), or -1 if none.
+  function chooseMove(s, level = "hard", rng = Math.random) {
+    const moves = legalMoves(s);
+    if (moves.length === 0) return -1;
+    if (level === "easy") {
+      let best = -Infinity, picks = [];
+      for (const m of moves) {
+        const g = flipsFor(s.board, m, s.toMove).length;
+        if (g > best) { best = g; picks = [m]; } else if (g === best) picks.push(m);
+      }
+      return picks[Math.floor(rng() * picks.length)];
+    }
+    const empties = moves.length;
+    const depth = empties <= 10 ? empties : empties <= 18 ? 5 : 4;
+    let bestVal = -Infinity, picks = [];
+    let alpha = -Infinity;
+    for (const m of orderedMoves(s)) {
+      // values are integers, so alpha = best - 1 keeps ties exact while still pruning worse moves
+      const val = -negamax(applyMove(s, m), depth - 1, -Infinity, -alpha);
+      if (val > bestVal) { bestVal = val; picks = [m]; alpha = val - 1; }
+      else if (val === bestVal) picks.push(m);
+    }
+    return picks[Math.floor(rng() * picks.length)];
+  }
+
+  return { N, SIZE, NEIGHBORS, initialState, legalMoves, flipsFor, applyMove, score, winner, isOver, evaluate, chooseMove };
+})();
+
+/* =========================================================================
+   SELF-TEST — runs only with ?test in the URL.
+   ========================================================================= */
+function runSelfTest() {
+  const lines = [];
+  let fails = 0;
+  const ok = (cond, name) => { lines.push((cond ? "PASS  " : "FAIL  ") + name); if (!cond) fails++; };
+  const idx = (r, c) => r * Game.N + c;
+  const withBoard = (cells, toMove = 1) => {
+    const s = Game.initialState(toMove);
+    for (const [r, c, v] of cells) s.board[idx(r, c)] = v;
+    return s;
+  };
+  // seeded RNG so failures are reproducible
+  let seed = 12345;
+  const rng = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+
+  // legal moves
+  const s0 = Game.initialState();
+  ok(Game.legalMoves(s0).length === 36, "empty board has 36 legal moves");
+  const s1 = Game.applyMove(s0, 7);
+  ok(Game.legalMoves(s1).length === 35 && !Game.legalMoves(s1).includes(7), "occupied square is no longer legal");
+  ok(s1.toMove === -1, "turn passes to the other player");
+  let threw = false; try { Game.applyMove(s1, 7); } catch (e) { threw = true; }
+  ok(threw, "applyMove rejects an occupied square");
+  ok(Game.legalMoves(withBoard(Array.from({ length: 36 }, (_, i) => [Math.floor(i / 6), i % 6, i % 2 ? 1 : -1]))).length === 0, "full board has no legal moves");
+
+  // flip rule
+  // corner enemy at (0,0) with one of mine at (0,1); firing (1,0) gives 2 vs 0 -> flips
+  let s = withBoard([[0, 0, -1], [0, 1, 1]]);
+  let t = Game.applyMove(s, idx(1, 0));
+  ok(t.board[idx(0, 0)] === 1 && t.flipped.length === 1, "corner enemy flips at 2 vs 0");
+  // single touch never flips
+  s = withBoard([[0, 0, -1]]);
+  t = Game.applyMove(s, idx(0, 1));
+  ok(t.board[idx(0, 0)] === -1, "one touching neuron is not enough");
+  // tie does not flip: enemy at (2,2) with own friends (1,2),(3,2); mine (2,1); fire (2,3) -> 2 vs 2
+  s = withBoard([[2, 2, -1], [1, 2, -1], [3, 2, -1], [2, 1, 1]]);
+  t = Game.applyMove(s, idx(2, 3));
+  ok(t.board[idx(2, 2)] === -1, "2 vs 2 does not flip");
+  // 3 vs 1 flips
+  s = withBoard([[2, 2, -1], [1, 2, -1], [3, 2, 1], [2, 1, 1]]);
+  t = Game.applyMove(s, idx(2, 3));
+  ok(t.board[idx(2, 2)] === 1, "3 vs 1 flips");
+  // no chaining: the flipped neuron does not trigger further flips
+  // firing (1,1) flips (0,1); if flips chained, (0,0) would then be 2 vs 0 and flip too
+  s = withBoard([[0, 1, -1], [0, 2, 1], [0, 0, -1], [1, 0, 1]]);
+  t = Game.applyMove(s, idx(1, 1));
+  ok(t.board[idx(0, 1)] === 1 && t.board[idx(0, 0)] === -1, "flips do not chain");
+
+  // winner detection
+  ok(Game.winner(s0) === null, "no winner on an empty board");
+  const full = (p1count) => { const b = Game.initialState(); for (let i = 0; i < 36; i++) b.board[i] = i < p1count ? 1 : -1; return b; };
+  ok(Game.winner(full(19)) === 1, "19-17 is a win for player 1");
+  ok(Game.winner(full(17)) === -1, "17-19 is a win for player 2");
+  ok(Game.winner(full(18)) === 0, "18-18 is a draw");
+  const almost = full(30); almost.board[35] = 0;
+  ok(Game.winner(almost) === null, "one empty square means the game continues");
+
+  // AI always returns a legal move: random games
+  function playGames(count, levelA, levelB) {
+    let illegal = 0, completed = 0, conserved = true;
+    const results = { 1: 0, "-1": 0, 0: 0 };
+    for (let g = 0; g < count; g++) {
+      let st = Game.initialState(g % 2 ? 1 : -1);
+      let plies = 0;
+      while (Game.winner(st) === null) {
+        const level = st.toMove === 1 ? levelA : levelB;
+        const legal = Game.legalMoves(st);
+        const m = level === "random" ? legal[Math.floor(rng() * legal.length)] : Game.chooseMove(st, level, rng);
+        if (!legal.includes(m)) { illegal++; break; }
+        st = Game.applyMove(st, m);
+        const sc = Game.score(st);
+        if (sc.p1 + sc.p2 !== ++plies) conserved = false;
+      }
+      if (Game.winner(st) !== null) { completed++; results[Game.winner(st)]++; }
+    }
+    return { illegal, completed, conserved, results };
+  }
+  let r = playGames(300, "easy", "random");
+  ok(r.illegal === 0 && r.completed === 300 && r.conserved, `easy AI: 300 games vs random, 0 illegal moves, all finished (easy won ${r.results[1]}, lost ${r.results[-1]}, drew ${r.results[0]})`);
+  r = playGames(20, "hard", "random");
+  ok(r.illegal === 0 && r.completed === 20, `hard AI: 20 games vs random, 0 illegal moves (won ${r.results[1]}, lost ${r.results[-1]}, drew ${r.results[0]})`);
+  r = playGames(10, "hard", "easy");
+  ok(r.illegal === 0 && r.completed === 10, `hard vs easy: 10 games, 0 illegal moves (hard won ${r.results[1]}, lost ${r.results[-1]}, drew ${r.results[0]})`);
+  ok(r.results[1] > r.results[-1], "hard beats easy more often than it loses");
+  ok(Game.chooseMove(full(20), "hard") === -1 && Game.chooseMove(full(20), "easy") === -1, "AI returns -1 on a full board");
+
+  // timing: hard move on an empty board must be fast enough to feel instant
+  const t0 = performance.now(); Game.chooseMove(Game.initialState(), "hard", rng); const dt = performance.now() - t0;
+  ok(dt < 1500, `hard opening move took ${dt.toFixed(0)} ms (< 1500)`);
+
+  const verdict = fails === 0 ? "PASS" : "FAIL";
+  lines.unshift(`${verdict}: ${lines.length - fails}/${lines.length} checks passed`, "");
+  document.title = `${verdict} · Threshold self-test`;
+  const out = document.getElementById("test-out");
+  out.textContent = lines.join("\n");
+  out.classList.add("show");
+  out.setAttribute("data-result", verdict);
+}
+
+/* =========================================================================
+   RENDERING + INPUT — reads Game, never mutates its state in place.
+   ========================================================================= */
+(() => {
+  const HUMAN = 1, AI = -1;
+  const boardEl = document.getElementById("board");
+  const turnEl = document.getElementById("turn");
+  const scoreEl = document.getElementById("score");
+  const msgEl = document.getElementById("msg");
+  let level = "hard", first = HUMAN, state, busy = false, focusIdx = 14, aiTimer = null, gen = 0;
+
+  const cells = [];
+  for (let i = 0; i < Game.SIZE; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "cell";
+    b.dataset.i = i;
+    b.tabIndex = -1;
+    b.innerHTML = '<span class="syn r"></span><span class="syn d"></span><span class="soma"></span>';
+    b.addEventListener("click", () => humanMove(i));
+    b.addEventListener("animationend", () => b.classList.remove("flash"));
+    b.addEventListener("mouseenter", () => preview(i));
+    b.addEventListener("mouseleave", () => preview(-1));
+    b.addEventListener("focus", () => { focusIdx = i; preview(i); syncTabStop(); });
+    b.addEventListener("blur", () => preview(-1));
+    boardEl.appendChild(b);
+    cells.push(b);
+  }
+
+  boardEl.addEventListener("keydown", e => {
+    const r = Math.floor(focusIdx / Game.N), c = focusIdx % Game.N;
+    let n = -1;
+    if (e.key === "ArrowLeft") n = r * Game.N + Math.max(0, c - 1);
+    else if (e.key === "ArrowRight") n = r * Game.N + Math.min(Game.N - 1, c + 1);
+    else if (e.key === "ArrowUp") n = Math.max(0, r - 1) * Game.N + c;
+    else if (e.key === "ArrowDown") n = Math.min(Game.N - 1, r + 1) * Game.N + c;
+    if (n >= 0) { e.preventDefault(); focusIdx = n; syncTabStop(); cells[n].focus(); }
+  });
+  document.addEventListener("keydown", e => {
+    if ((e.key === "n" || e.key === "N") && !e.metaKey && !e.ctrlKey && !e.altKey) newGame();
+  });
+
+  function syncTabStop() { cells.forEach((c, i) => c.tabIndex = i === focusIdx ? 0 : -1); }
+
+  function preview(i) {
+    cells.forEach(c => c.classList.remove("would-flip"));
+    if (i < 0 || busy || state.toMove !== HUMAN || state.board[i] !== 0 || Game.winner(state) !== null) return;
+    for (const f of Game.flipsFor(state.board, i, HUMAN)) cells[f].classList.add("would-flip");
+  }
+
+  function render() {
+    const b = state.board;
+    const w = Game.winner(state);
+    for (let i = 0; i < Game.SIZE; i++) {
+      const el = cells[i], v = b[i];
+      el.classList.toggle("p1", v === HUMAN);
+      el.classList.toggle("p2", v === AI);
+      el.classList.toggle("last", i === state.last);
+      el.classList.remove("would-flip");
+      const c = i % Game.N;
+      el.children[0].classList.toggle("on", v !== 0 && c < Game.N - 1 && b[i + 1] === v);
+      el.children[1].classList.toggle("on", v !== 0 && i + Game.N < Game.SIZE && b[i + Game.N] === v);
+      // aria-disabled (not disabled) keeps every square focusable for arrow-key navigation
+      const off = v !== 0 || w !== null || state.toMove !== HUMAN || busy;
+      if (off) el.setAttribute("aria-disabled", "true"); else el.removeAttribute("aria-disabled");
+      const r = Math.floor(i / Game.N) + 1;
+      el.setAttribute("aria-label", `Row ${r}, column ${c + 1}: ${v === HUMAN ? "yours" : v === AI ? "machine" : "quiet"}`);
+    }
+    for (const f of state.flipped) {
+      const el = cells[f];
+      el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    }
+    const sc = Game.score(state);
+    scoreEl.innerHTML = `<span class="y">You</span> <b>${sc.p1}</b> · Machine <b>${sc.p2}</b> · quiet ${36 - sc.p1 - sc.p2}`;
+    if (w !== null) {
+      turnEl.textContent = w === HUMAN ? "You win." : w === AI ? "The machine wins." : "Draw.";
+      msgEl.innerHTML = `Final <b>${sc.p1}–${sc.p2}</b>. Press <b>New game</b> to play again.`;
+    } else if (state.toMove === HUMAN) {
+      turnEl.innerHTML = '<span class="dot you"></span>Your move';
+      msgEl.innerHTML = state.flipped.length && state.last >= 0 && b[state.last] === AI ? `The machine flipped <b>${state.flipped.length}</b> of yours.` : (state.last < 0 ? "Fire any quiet neuron." : "");
+    } else {
+      turnEl.innerHTML = '<span class="dot ai"></span>Machine is thinking…';
+      msgEl.innerHTML = state.flipped.length ? `You flipped <b>${state.flipped.length}</b>.` : "";
+    }
+  }
+
+  function humanMove(i) {
+    if (busy || state.toMove !== HUMAN || Game.winner(state) !== null) return;
+    if (!Game.legalMoves(state).includes(i)) return;
+    state = Game.applyMove(state, i);
+    render();
+    scheduleAI();
+  }
+
+  function scheduleAI() {
+    if (Game.winner(state) !== null || state.toMove !== AI) return;
+    busy = true;
+    const myGen = gen;
+    render();
+    aiTimer = setTimeout(() => {
+      if (myGen !== gen) return;
+      const m = Game.chooseMove(state, level);
+      if (m >= 0) state = Game.applyMove(state, m);
+      busy = false;
+      render();
+    }, 420);
+  }
+
+  function newGame() {
+    gen++;
+    clearTimeout(aiTimer);
+    busy = false;
+    state = Game.initialState(first);
+    render();
+    scheduleAI();
+  }
+
+  document.querySelectorAll("[data-diff]").forEach(btn => btn.addEventListener("click", () => {
+    level = btn.dataset.diff;
+    document.querySelectorAll("[data-diff]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    newGame();
+  }));
+  document.querySelectorAll("[data-first]").forEach(btn => btn.addEventListener("click", () => {
+    first = Number(btn.dataset.first);
+    document.querySelectorAll("[data-first]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    newGame();
+  }));
+  document.getElementById("restart").addEventListener("click", newGame);
+
+  syncTabStop();
+  newGame();
+  if (new URLSearchParams(location.search).has("test")) runSelfTest();
+})();
+</script>
+</body>
+</html>

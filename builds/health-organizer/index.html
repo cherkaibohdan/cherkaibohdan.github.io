@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health information organizer · Bohdan Cherkai</title>
+<meta name="theme-color" content="#070d18">
+<link rel="icon" href="../../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#070d18; --ink:#ece7da; --muted:#8e9bb0; --rule:rgba(236,231,218,0.13); --gold:#d2ac62; --mono:"Geist Mono", ui-monospace, Menlo, monospace; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Geist", ui-sans-serif, system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 1.25rem clamp(1.25rem, 4vw, 2.5rem) 4rem; }
+  .wide { max-width: 60rem; }
+  a { color: inherit; text-decoration-color: var(--gold); text-underline-offset: 0.22em; }
+  a:hover { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .back { font-size: 0.9375rem; color: var(--muted); text-decoration: none; }
+  .kicker { margin: 2.5rem 0 0.3rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--gold); }
+  h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; }
+  .lede { margin: 0.8rem 0 0; font-size: 1.1875rem; color: var(--muted); max-width: 40rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0 0; }
+  .btn { display: inline-block; padding: 0.6rem 1rem; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font-weight: 500; font-size: 0.9375rem; border-radius: 3px; }
+  .btn:hover { background: var(--gold); color: var(--bg); }
+  .btn.quiet { border-color: var(--rule); color: var(--ink); }
+  .btn.quiet:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
+  h2 { margin: 3rem 0 0.9rem; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.015em; }
+  h3 { margin: 2rem 0 0.6rem; font-size: 1.0625rem; font-weight: 600; }
+  h4 { margin: 1.5rem 0 0.4rem; font-size: 1rem; font-weight: 600; color: var(--muted); }
+  p { margin: 0 0 1rem; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.2rem; }
+  li { margin: 0.25rem 0; }
+  code { font-family: var(--mono); font-size: 0.85em; color: var(--gold); }
+  pre { font-family: var(--mono); font-size: 0.8125rem; line-height: 1.5; background: rgba(236,231,218,0.04); border: 1px solid var(--rule); padding: 1rem; overflow-x: auto; }
+  blockquote { margin: 0 0 1rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 2px solid var(--gold); color: var(--muted); }
+  .facts { margin: 1.5rem 0 0; display: grid; grid-template-columns: 9rem 1fr; border-top: 1px solid var(--rule); }
+  .facts dt, .facts dd { margin: 0; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  .facts dt { color: var(--muted); font-size: 0.9375rem; }
+  @media (max-width: 32rem) { .facts { grid-template-columns: 1fr; } .facts dt { border-bottom: 0; padding-bottom: 0; } }
+  .table { overflow-x: auto; margin: 0 0 1.25rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--muted); font-weight: 500; }
+  .doc { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  audio { width: 100%; margin: 1.5rem 0 0; }
+  .note { font-size: 0.9375rem; color: var(--muted); }
+  footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+<a class="back" href="../../index.html#builds">← Bohdan Cherkai</a>
+
+<p class="kicker">Class build, Oct 6</p>
+<h1>Health information organizer</h1>
+<p class="lede">A document tool extended into a health-record organizer. It keeps every source, cites the exact line each fact came from, and shows where records disagree instead of quietly picking one.</p>
+<div class="actions">
+  <a class="btn" href="healthdocs.zip" download>Download source (zip)</a>
+  <a class="btn quiet" href="#output">See the output</a>
+</div>
+<dl class="facts">
+  <dt>Brief</dt><dd>Extend a document tool into a health-information organizer. Preserve sources and expose conflicting information. Synthetic records only.</dd>
+  <dt>Built with</dt><dd>Python 3.10+, standard library only</dd>
+  <dt>Tests</dt><dd>19 unit tests, all passing</dd>
+  <dt>Data</dt><dd>Six synthetic records for one fictional patient. Files without a <code>SYNTHETIC</code> marker are refused.</dd>
+</dl>
+
+<h2>Run it</h2>
+<pre>python3 -m healthdocs add samples/*.txt
+python3 -m healthdocs conflicts
+python3 -m healthdocs organize -o out/summary.md
+python3 -m unittest tests.test_healthdocs</pre>
+
+<h2>What it does</h2>
+<ul>
+  <li>Stores each original file under its SHA-256 hash and re-checks the hash on every read, so a tampered copy is never cited.</li>
+  <li>Every extracted fact carries its file, line number, and the verbatim text.</li>
+  <li>Flags conflicts (sources can't both be right) and discrepancies (could be a legitimate change), and resolves neither.</li>
+  <li>Lines it can't parse are listed, never dropped.</li>
+</ul>
+<p>The Nov 17 build, <a href="../assistant/">the two-rule-set assistant</a>, takes this organizer and makes it decide.</p>
+
+<div class="doc" id="output">
+<p class="note">The organizer's real output on the six synthetic sample records:</p>
+<h2>Health information summary — patient <code>SYN-0001</code> (SYNTHETIC)</h2>
+<blockquote><strong>SYNTHETIC DATA ONLY.</strong> This summary was generated from synthetic test records. It does not resolve disagreements between sources and is not medical advice. Every row cites the file and line it came from.</blockquote>
+<h3>Sources</h3>
+<div class="table"><table><tr><th>Date</th><th>File</th><th>Doc ID</th><th>Facility</th><th>Author</th><th>Type</th></tr><tr><td>2026-01-10</td><td><code>01_primary_care_2026-01-10.txt</code></td><td><code>017e79107fa4</code></td><td>Lakeside Family Clinic (fictional)</td><td>Dr. A. Placeholder</td><td>Primary care visit</td></tr><tr><td>2026-02-20</td><td><code>02_cardiology_2026-02-20.txt</code></td><td><code>e2b91ed9d103</code></td><td>Riverbend Heart Associates (fictional)</td><td>Dr. B. Example</td><td>Cardiology consult</td></tr><tr><td>2026-02-20</td><td><code>03_pharmacy_list_2026-02-20.txt</code></td><td><code>f2313090108d</code></td><td>Corner Pharmacy #000 (fictional)</td><td></td><td>Pharmacy fill history</td></tr><tr><td>2026-03-01</td><td><code>04_endocrinology_2026-03-01.txt</code></td><td><code>8b7495494142</code></td><td>Northside Endocrine Group (fictional)</td><td>Dr. C. Sample</td><td>Endocrinology follow-up</td></tr><tr><td>2026-03-14</td><td><code>06_hospital_lab_2026-03-14.txt</code></td><td><code>d3bc8f0da9c0</code></td><td>Mercy General Hospital Laboratory (fictional)</td><td></td><td>Lab report</td></tr><tr><td>2026-03-15</td><td><code>05_er_discharge_2026-03-15.txt</code></td><td><code>33f9bd7d7b06</code></td><td>Mercy General Hospital ED (fictional)</td><td>Dr. D. Fixture</td><td>Emergency department discharge summary</td></tr></table></div>
+<h3>Conflicting information (7 conflicts, 3 discrepancies)</h3>
+<p><em>Conflict</em>: sources cannot both be right. <em>Discrepancy</em>: sources differ in a way that may be legitimate (e.g. change over time) but should be reviewed. Neither is resolved here.</p>
+<h4>[CONFLICT] allergy: no known allergies</h4>
+<p>One or more sources say no known allergies; others list specific allergies.</p>
+<div class="table"><table><tr><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:12</code></td><td>“- Penicillin (hives)”</td></tr><tr><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:11</code></td><td>“- PCN (anaphylaxis)”</td></tr><tr><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:11</code></td><td>“- NKDA”</td></tr></table></div>
+<h4>[CONFLICT] allergy-medication: penicillin / amoxicillin</h4>
+<p>An allergy to penicillin is recorded, and amoxicillin (same drug class) is listed as an active medication. Flagged for clinician review; not a judgement.</p>
+<div class="table"><table><tr><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:12</code></td><td>“- Penicillin (hives)”</td></tr><tr><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:11</code></td><td>“- PCN (anaphylaxis)”</td></tr><tr><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:16</code></td><td>“- Amoxicillin 500 mg three times daily”</td></tr></table></div>
+<h4>[CONFLICT] demographic: date of birth</h4>
+<p>Sources record 2 different values for date of birth.</p>
+<div class="table"><table><tr><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:4</code></td><td>“DOB: 1971-03-14”</td></tr><tr><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:4</code></td><td>“DOB: 1971-03-14”</td></tr><tr><td>2026-03-01</td><td>Northside Endocrine Group (fictional)</td><td><code>04_endocrinology_2026-03-01.txt:4</code></td><td>“DOB: 1971-03-14”</td></tr><tr><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:4</code></td><td>“DOB: 1971-04-13”</td></tr></table></div>
+<h4>[CONFLICT] lab: potassium</h4>
+<p>Different results reported for the same test on 2026-03-14.</p>
+<div class="table"><table><tr><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>2026-03-14</td><td>Mercy General Hospital Laboratory (fictional)</td><td><code>06_hospital_lab_2026-03-14.txt:9</code></td><td>“- Potassium: 4.1 mmol/L (2026-03-14)”</td></tr><tr><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:24</code></td><td>“- Potassium: 5.6 mmol/L (2026-03-14)”</td></tr></table></div>
+<h4>[CONFLICT] medication: lisinopril</h4>
+<p>Sources dated the same day list different doses/frequencies.</p>
+<div class="table"><table><tr><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:15</code></td><td>“- Lisinopril 10 mg daily”</td></tr><tr><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:14</code></td><td>“- Lisinopril 20 mg daily”</td></tr><tr><td>2026-02-20</td><td>Corner Pharmacy #000 (fictional)</td><td><code>03_pharmacy_list_2026-02-20.txt:9</code></td><td>“- Lisinopril 10 mg once daily”</td></tr><tr><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:14</code></td><td>“- Lisinopril 20 mg daily”</td></tr></table></div>
+<h4>[CONFLICT] medication: metformin</h4>
+<p>Listed as discontinued (latest 2026-03-01) but listed as active in a source dated on or after that.</p>
+<div class="table"><table><tr><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>2026-03-01</td><td>Northside Endocrine Group (fictional)</td><td><code>04_endocrinology_2026-03-01.txt:11</code></td><td>“- Metformin — discontinued 2026-03-01 (GI intolerance)”</td></tr><tr><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:15</code></td><td>“- Metformin 500 mg twice daily”</td></tr></table></div>
+<h4>[CONFLICT] problem: type 2 diabetes</h4>
+<p>One source records this condition; another records that the patient denies / has no history of it.</p>
+<div class="table"><table><tr><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:20</code></td><td>“- Type 2 diabetes (active)”</td></tr><tr><td>2026-03-01</td><td>Northside Endocrine Group (fictional)</td><td><code>04_endocrinology_2026-03-01.txt:15</code></td><td>“- Type 2 diabetes mellitus (active)”</td></tr><tr><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:20</code></td><td>“- Denies diabetes”</td></tr></table></div>
+<h4>[DISCREPANCY] allergy: penicillin</h4>
+<p>Sources describe different reactions to the same allergen.</p>
+<div class="table"><table><tr><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:12</code></td><td>“- Penicillin (hives)”</td></tr><tr><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:11</code></td><td>“- PCN (anaphylaxis)”</td></tr></table></div>
+<h4>[DISCREPANCY] lab: glucose</h4>
+<p>Results are recorded in different units and are not directly comparable without conversion.</p>
+<div class="table"><table><tr><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:26</code></td><td>“- Glucose: 142 mg/dL (2026-01-08)”</td></tr><tr><td>2026-03-14</td><td>Mercy General Hospital Laboratory (fictional)</td><td><code>06_hospital_lab_2026-03-14.txt:10</code></td><td>“- Glucose: 7.9 mmol/L (2026-03-14)”</td></tr><tr><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:25</code></td><td>“- Glucose: 7.9 mmol/L (2026-03-14)”</td></tr></table></div>
+<h4>[DISCREPANCY] medication: atorvastatin</h4>
+<p>Dose or frequency differs between sources. This may be a change over time or a recording error; the records alone do not say which.</p>
+<div class="table"><table><tr><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:17</code></td><td>“- Atorvastatin 20 mg at bedtime”</td></tr><tr><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:15</code></td><td>“- Atorvastatin 40 mg qhs”</td></tr></table></div>
+<h3>Demographics</h3>
+<p><strong>date of birth</strong></p>
+<div class="table"><table><tr><th>Value</th><th>Date</th><th>Facility</th><th>Source</th></tr><tr><td>1971-03-14</td><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:4</code></td></tr><tr><td>1971-03-14</td><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:4</code></td></tr><tr><td>1971-03-14</td><td>2026-03-01</td><td>Northside Endocrine Group (fictional)</td><td><code>04_endocrinology_2026-03-01.txt:4</code></td></tr><tr><td>1971-04-13</td><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:4</code></td></tr></table></div>
+<p><strong>name</strong></p>
+<div class="table"><table><tr><th>Value</th><th>Date</th><th>Facility</th><th>Source</th></tr><tr><td>Zeta Testperson</td><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:2</code></td></tr><tr><td>Zeta Testperson</td><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:2</code></td></tr><tr><td>Zeta Testperson</td><td>2026-02-20</td><td>Corner Pharmacy #000 (fictional)</td><td><code>03_pharmacy_list_2026-02-20.txt:2</code></td></tr><tr><td>Zeta Testperson</td><td>2026-03-01</td><td>Northside Endocrine Group (fictional)</td><td><code>04_endocrinology_2026-03-01.txt:2</code></td></tr><tr><td>Zeta Testperson</td><td>2026-03-14</td><td>Mercy General Hospital Laboratory (fictional)</td><td><code>06_hospital_lab_2026-03-14.txt:2</code></td></tr><tr><td>Zeta Testperson</td><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:2</code></td></tr></table></div>
+<p><strong>sex</strong></p>
+<div class="table"><table><tr><th>Value</th><th>Date</th><th>Facility</th><th>Source</th></tr><tr><td>F</td><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:5</code></td></tr></table></div>
+<h3>Allergies</h3>
+<p><strong>No known allergies (claimed)</strong></p>
+<div class="table"><table><tr><th>Reaction</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>—</td><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:11</code></td><td>“- NKDA”</td></tr></table></div>
+<p><strong>penicillin</strong></p>
+<div class="table"><table><tr><th>Reaction</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>hives</td><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:12</code></td><td>“- Penicillin (hives)”</td></tr><tr><td>anaphylaxis</td><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:11</code></td><td>“- PCN (anaphylaxis)”</td></tr></table></div>
+<h3>Medications</h3>
+<p><strong>amoxicillin</strong>  (1 source(s))</p>
+<div class="table"><table><tr><th>Status</th><th>Dose</th><th>Frequency</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>active</td><td>500 mg</td><td>three times daily</td><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:16</code></td><td>“- Amoxicillin 500 mg three times daily”</td></tr></table></div>
+<p><strong>aspirin</strong>  (2 source(s))</p>
+<div class="table"><table><tr><th>Status</th><th>Dose</th><th>Frequency</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>active</td><td>81 mg</td><td>once daily</td><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:16</code></td><td>“- Aspirin 81 mg daily”</td></tr><tr><td>active</td><td>81 mg</td><td>once daily</td><td>2026-02-20</td><td>Corner Pharmacy #000 (fictional)</td><td><code>03_pharmacy_list_2026-02-20.txt:11</code></td><td>“- Aspirin 81 mg daily”</td></tr></table></div>
+<p><strong>atorvastatin</strong>  (2 source(s))</p>
+<div class="table"><table><tr><th>Status</th><th>Dose</th><th>Frequency</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>active</td><td>20 mg</td><td>at bedtime</td><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:17</code></td><td>“- Atorvastatin 20 mg at bedtime”</td></tr><tr><td>active</td><td>40 mg</td><td>at bedtime</td><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:15</code></td><td>“- Atorvastatin 40 mg qhs”</td></tr></table></div>
+<p><strong>lisinopril</strong>  (4 source(s))</p>
+<div class="table"><table><tr><th>Status</th><th>Dose</th><th>Frequency</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>active</td><td>10 mg</td><td>once daily</td><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:15</code></td><td>“- Lisinopril 10 mg daily”</td></tr><tr><td>active</td><td>20 mg</td><td>once daily</td><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:14</code></td><td>“- Lisinopril 20 mg daily”</td></tr><tr><td>active</td><td>10 mg</td><td>once daily</td><td>2026-02-20</td><td>Corner Pharmacy #000 (fictional)</td><td><code>03_pharmacy_list_2026-02-20.txt:9</code></td><td>“- Lisinopril 10 mg once daily”</td></tr><tr><td>active</td><td>20 mg</td><td>once daily</td><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:14</code></td><td>“- Lisinopril 20 mg daily”</td></tr></table></div>
+<p><strong>metformin</strong>  (4 source(s))</p>
+<div class="table"><table><tr><th>Status</th><th>Dose</th><th>Frequency</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>active</td><td>500 mg</td><td>twice daily</td><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:16</code></td><td>“- Metformin 500 mg twice daily”</td></tr><tr><td>active</td><td>500 mg</td><td>twice daily</td><td>2026-02-20</td><td>Corner Pharmacy #000 (fictional)</td><td><code>03_pharmacy_list_2026-02-20.txt:10</code></td><td>“- Metformin 500 mg BID”</td></tr><tr><td>discontinued</td><td>—</td><td>—</td><td>2026-03-01</td><td>Northside Endocrine Group (fictional)</td><td><code>04_endocrinology_2026-03-01.txt:11</code></td><td>“- Metformin — discontinued 2026-03-01 (GI intolerance)”</td></tr><tr><td>active</td><td>500 mg</td><td>twice daily</td><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:15</code></td><td>“- Metformin 500 mg twice daily”</td></tr></table></div>
+<p><strong>semaglutide</strong>  (2 source(s))</p>
+<div class="table"><table><tr><th>Status</th><th>Dose</th><th>Frequency</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>active</td><td>0.5 mg</td><td>weekly</td><td>2026-03-01</td><td>Northside Endocrine Group (fictional)</td><td><code>04_endocrinology_2026-03-01.txt:12</code></td><td>“- Semaglutide 0.5 mg weekly”</td></tr><tr><td>active</td><td>0.5 mg</td><td>weekly</td><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:17</code></td><td>“- Semaglutide 0.5 mg weekly”</td></tr></table></div>
+<h3>Problems / conditions</h3>
+<p><strong>hyperlipidemia</strong></p>
+<div class="table"><table><tr><th>Status</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>active</td><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:22</code></td><td>“- Hyperlipidemia (active)”</td></tr><tr><td>active</td><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:20</code></td><td>“- Hyperlipidemia (active)”</td></tr></table></div>
+<p><strong>hypertension</strong></p>
+<div class="table"><table><tr><th>Status</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>active</td><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:21</code></td><td>“- Hypertension (active)”</td></tr><tr><td>active</td><td>2026-02-20</td><td>Riverbend Heart Associates (fictional)</td><td><code>02_cardiology_2026-02-20.txt:19</code></td><td>“- HTN (active)”</td></tr><tr><td>active</td><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:21</code></td><td>“- Hypertension (active)”</td></tr></table></div>
+<p><strong>type 2 diabetes</strong></p>
+<div class="table"><table><tr><th>Status</th><th>Date</th><th>Facility</th><th>Source</th><th>Verbatim</th></tr><tr><td>active</td><td>2026-01-10</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:20</code></td><td>“- Type 2 diabetes (active)”</td></tr><tr><td>active</td><td>2026-03-01</td><td>Northside Endocrine Group (fictional)</td><td><code>04_endocrinology_2026-03-01.txt:15</code></td><td>“- Type 2 diabetes mellitus (active)”</td></tr><tr><td>denied</td><td>2026-03-15</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:20</code></td><td>“- Denies diabetes”</td></tr></table></div>
+<h3>Lab results</h3>
+<p><strong>glucose</strong></p>
+<div class="table"><table><tr><th>Result date</th><th>Value</th><th>Unit</th><th>Reported by</th><th>Source</th></tr><tr><td>2026-01-08</td><td>142</td><td>mg/dL</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:26</code></td></tr><tr><td>2026-03-14</td><td>7.9</td><td>mmol/L</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:25</code></td></tr><tr><td>2026-03-14</td><td>7.9</td><td>mmol/L</td><td>Mercy General Hospital Laboratory (fictional)</td><td><code>06_hospital_lab_2026-03-14.txt:10</code></td></tr></table></div>
+<p><strong>hba1c</strong></p>
+<div class="table"><table><tr><th>Result date</th><th>Value</th><th>Unit</th><th>Reported by</th><th>Source</th></tr><tr><td>2026-01-08</td><td>7.4</td><td>%</td><td>Lakeside Family Clinic (fictional)</td><td><code>01_primary_care_2026-01-10.txt:25</code></td></tr><tr><td>2026-02-27</td><td>6.9</td><td>%</td><td>Northside Endocrine Group (fictional)</td><td><code>04_endocrinology_2026-03-01.txt:18</code></td></tr></table></div>
+<p><strong>potassium</strong></p>
+<div class="table"><table><tr><th>Result date</th><th>Value</th><th>Unit</th><th>Reported by</th><th>Source</th></tr><tr><td>2026-03-14</td><td>5.6</td><td>mmol/L</td><td>Mercy General Hospital ED (fictional)</td><td><code>05_er_discharge_2026-03-15.txt:24</code></td></tr><tr><td>2026-03-14</td><td>4.1</td><td>mmol/L</td><td>Mercy General Hospital Laboratory (fictional)</td><td><code>06_hospital_lab_2026-03-14.txt:9</code></td></tr></table></div>
+<h3>Unparsed lines (kept verbatim)</h3>
+<div class="table"><table><tr><th>Section</th><th>Source</th><th>Verbatim</th></tr><tr><td>medications</td><td><code>03_pharmacy_list_2026-02-20.txt:12</code></td><td>1 tablet of the vitamin, see label</td></tr></table></div>
+</div>
+<footer>BUS 3221 Managing AI, Washington and Lee University, fall 2026.</footer>
+</div>
+</body>
+</html>

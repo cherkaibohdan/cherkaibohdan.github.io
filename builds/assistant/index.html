@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two rule sets, same records · Bohdan Cherkai</title>
+<meta name="description" content="A synthetic health-record organizer modified to make recommendations under two swappable decision rule sets, compared side by side on identical cases.">
+<meta name="theme-color" content="#070d18">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070d18;
+    --ink: #ece7da;
+    --muted: #8e9bb0;
+    --rule: rgba(236, 231, 218, 0.13);
+    --gold: #d2ac62;
+    --red: #c9776b;
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration-color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  a:hover { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
+  ::selection { background: var(--gold); color: var(--bg); }
+
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 3rem) 4rem; }
+  .back { display: inline-block; padding: 1.1rem 0 0; font-size: 0.9375rem; color: var(--muted); text-decoration: none; }
+  header.top { padding: 2.2rem 0 1.4rem; }
+  .kicker { font-family: var(--mono); font-size: 0.8125rem; color: var(--gold); margin: 0 0 0.6rem; }
+  h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.12; }
+  .lede { margin: 0.9rem 0 0; max-width: 44rem; color: var(--muted); font-size: 1.0625rem; }
+  .notice {
+    margin: 1.4rem 0 0; padding: 0.8rem 1rem; border: 1px solid var(--rule); border-left: 2px solid var(--gold);
+    font-size: 0.9375rem; max-width: 48rem;
+  }
+  .notice strong { font-weight: 600; }
+
+  h2 { margin: 3rem 0 0.4rem; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
+  h2 + .sub { margin: 0 0 1.2rem; color: var(--muted); font-size: 0.9375rem; max-width: 46rem; }
+  h3 { margin: 0 0 0.35rem; font-size: 1rem; font-weight: 600; }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+
+  /* Summary figures */
+  .figures { display: flex; flex-wrap: wrap; gap: 0.6rem 2.6rem; margin: 1.8rem 0 0; padding: 1.1rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .figures div { min-width: 6.5rem; }
+  .figures b { display: block; font-family: var(--mono); font-weight: 500; font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.1; }
+  .figures small { color: var(--muted); font-size: 0.875rem; }
+  .figures .gold b { color: var(--gold); }
+  .figures .red b { color: var(--red); }
+
+  /* Rule sets */
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; }
+  .rules > section { border-top: 1px solid var(--rule); padding-top: 1rem; }
+  .rules p { margin: 0.3rem 0 0.8rem; color: var(--muted); font-size: 0.9375rem; }
+  .tag { font-family: var(--mono); font-size: 0.8125rem; color: var(--gold); }
+  ol.auth { list-style: none; margin: 0.4rem 0 0.9rem; padding: 0; counter-reset: a; }
+  ol.auth li { counter-increment: a; display: flex; align-items: center; gap: 0.5rem; padding: 0.28rem 0; border-bottom: 1px solid var(--rule); font-size: 0.9375rem; }
+  ol.auth li::before { content: counter(a); font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); width: 1.2rem; }
+  ol.auth li span { flex: 1; }
+  button {
+    font: inherit; font-size: 0.875rem; color: var(--ink); background: transparent;
+    border: 1px solid var(--rule); border-radius: 3px; padding: 0.15rem 0.55rem; cursor: pointer;
+  }
+  button:hover { border-color: var(--gold); color: var(--gold); }
+  button:disabled { opacity: 0.3; cursor: default; border-color: var(--rule); color: var(--ink); }
+  ol.auth button { padding: 0.05rem 0.45rem; font-family: var(--mono); }
+  label.tog { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0.45rem 0; font-size: 0.9375rem; cursor: pointer; }
+  label.tog input { margin-top: 0.3rem; accent-color: var(--gold); }
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+
+  /* Comparison */
+  .filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.6rem; }
+  .filter button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+  .case { border-top: 1px solid var(--rule); padding: 1.3rem 0 1.4rem; }
+  .case-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.9rem; }
+  .case-head h3 { margin: 0; font-size: 1.0625rem; }
+  .sev { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .verdict { font-family: var(--mono); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.04em; }
+  .verdict.agree { color: var(--muted); }
+  .verdict.differ { color: var(--gold); }
+  .safety { font-family: var(--mono); font-size: 0.75rem; color: var(--red); border: 1px solid rgba(201, 119, 107, 0.5); padding: 0 0.4rem; border-radius: 2px; }
+  .case .why { margin: 0.35rem 0 0.7rem; color: var(--muted); font-size: 0.9375rem; }
+  ul.ev { list-style: none; margin: 0 0 0.9rem; padding: 0; }
+  ul.ev li { display: grid; grid-template-columns: minmax(15rem, 19rem) 1fr; gap: 0.1rem 1rem; padding: 0.28rem 0; font-size: 0.9375rem; }
+  ul.ev .cite { font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); overflow-wrap: anywhere; }
+  ul.ev .cite em { font-style: normal; color: var(--ink); }
+  ul.ev q { quotes: "\201C" "\201D"; }
+  ul.ev .meta { display: block; color: var(--muted); font-size: 0.8125rem; }
+  .pick { color: var(--gold); font-family: var(--mono); font-size: 0.75rem; margin-left: 0.4rem; white-space: nowrap; }
+  .decide { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+  .decide > div { border-left: 1px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem; }
+  .decide .label { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+  .decide .call { margin: 0.1rem 0 0.2rem; font-weight: 500; }
+  .decide .call.esc { color: var(--red); }
+  .decide .fired { margin: 0; color: var(--muted); font-size: 0.875rem; }
+  .decide .fired code { font-family: var(--mono); font-size: 0.8125rem; color: var(--ink); }
+  .rules > *, .decide > *, ul.ev li > * { min-width: 0; }
+  .decide .fired, ul.ev q, .status { overflow-wrap: anywhere; }
+  .empty { color: var(--muted); padding: 1rem 0; border-top: 1px solid var(--rule); }
+
+  /* Records */
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+  .tabs button { font-family: var(--mono); font-size: 0.8125rem; }
+  .tabs button[aria-selected="true"] { border-color: var(--gold); color: var(--gold); }
+  .tabs button.refused { text-decoration: line-through; text-decoration-color: var(--red); }
+  textarea {
+    width: 100%; min-height: 22rem; resize: vertical; background: rgba(236, 231, 218, 0.03); color: var(--ink);
+    border: 1px solid var(--rule); border-radius: 3px; padding: 0.8rem; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.6;
+  }
+  textarea:focus { outline: none; border-color: var(--gold); }
+  .status { margin: 0.5rem 0 0; font-size: 0.9375rem; }
+  .status.bad { color: var(--red); }
+  .status .mono { font-size: 0.8125rem; }
+
+  .about { max-width: 46rem; }
+  .about p { margin: 0 0 0.9rem; }
+  .about h3 { margin-top: 1.4rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.875rem; }
+
+  #test-out { display: none; white-space: pre-wrap; font-family: var(--mono); font-size: 0.8125rem; border: 1px solid var(--rule); padding: 1rem; margin-top: 1.5rem; }
+  .testing #test-out { display: block; }
+
+  @media (max-width: 760px) {
+    .rules, .decide { grid-template-columns: 1fr; }
+    .decide > div + div { margin-top: 0.8rem; }
+    ul.ev li { grid-template-columns: 1fr; }
+    .figures { gap: 0.6rem 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#builds">&larr; Bohdan Cherkai</a>
+
+  <header class="top">
+    <p class="kicker">BUS 3221 Managing AI &middot; class build, Nov 17</p>
+    <h1>Same records, two decision rule sets</h1>
+    <p class="lede">My synthetic health-record organizer found conflicts between sources and refused to pick a winner. Here it is modified to make a call, under two explicit rule sets that you can edit, run on the identical cases side by side.</p>
+    <p class="notice"><strong>Synthetic records only. Not medical advice.</strong> Every record here is fictional and must begin with a <span class="mono">SYNTHETIC</span> marker line; anything without it is refused. The rule sets show how decision rules change outcomes, not how a clinician should act.</p>
+    <pre id="test-out" aria-live="polite"></pre>
+    <div class="figures" id="figures" aria-live="polite"></div>
+  </header>
+
+  <h2>The two rule sets</h2>
+  <p class="sub">Both see exactly the same findings and evidence. Change a rule and every decision below recomputes.</p>
+  <div class="rules">
+    <section>
+      <span class="tag">Rule set A</span>
+      <h3>Most recent source wins</h3>
+      <p>For each finding, take the claim made by the latest-dated document. If the newest documents share a date and still disagree, no rule can pick, so it goes to a human.</p>
+      <label class="tog"><input type="checkbox" id="a-labdate"> <span>For lab results, use the date the test was taken, not the date of the document that reports it</span></label>
+    </section>
+    <section>
+      <span class="tag">Rule set B</span>
+      <h3>Most authoritative source wins, safety first</h3>
+      <p>Rank sources by type and take the claim of the highest-ranked one. A tie at the top rank goes to a human. Reorder the ranking:</p>
+      <ol class="auth" id="auth"></ol>
+      <label class="tog"><input type="checkbox" id="b-allergy" checked> <span>Allergy conflicts: keep the safer reading (allergy present, most severe reaction) and escalate to a human</span></label>
+      <label class="tog"><input type="checkbox" id="b-identity" checked> <span>Identity mismatches (name, date of birth, sex, blood type): decide provisionally, but escalate</span></label>
+      <div class="row"><button type="button" id="reset-rules">Reset rule sets</button></div>
+    </section>
+  </div>
+
+  <h2>Comparison on identical cases</h2>
+  <p class="sub">Each finding comes from the original conflict rules. Quotes are cited <span class="mono">file:line</span> from the records below. <span class="mono" style="color:var(--gold)">A</span> / <span class="mono" style="color:var(--gold)">B</span> marks the line each rule set relied on.</p>
+  <div class="filter" id="filter" role="group" aria-label="Filter findings">
+    <button type="button" data-f="all" aria-pressed="true">All</button>
+    <button type="button" data-f="differ" aria-pressed="false">Differ</button>
+    <button type="button" data-f="safety" aria-pressed="false">Safety-relevant differences</button>
+    <button type="button" data-f="agree" aria-pressed="false">Agree</button>
+  </div>
+  <div id="cases"></div>
+
+  <h2>Records</h2>
+  <p class="sub">The six synthetic sample records from the original repo, plus the unmarked file it refuses. Edit any of them, or add a record to try a new case. Optional header <span class="mono">Source-Type:</span> sets the source rank directly (e.g. <span class="mono">Source-Type: Patient-reported</span>).</p>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <textarea id="editor" spellcheck="false" aria-label="Record text"></textarea>
+  <p class="status" id="status"></p>
+  <div class="row">
+    <button type="button" id="add">Add a record</button>
+    <button type="button" id="remove">Remove this record</button>
+    <button type="button" id="reset-records">Reset records to samples</button>
+  </div>
+
+  <h2>About this build</h2>
+  <div class="about">
+    <h3>The original assistant</h3>
+    <p><span class="mono">healthdocs</span> is a Python organizer I built for synthetic medical records. It stores each document unchanged, extracts allergies, medications, problems, labs and demographics with a <span class="mono">file:line</span> citation for every fact, and runs eleven conflict rules (same-day dose mismatch, discontinued-then-active, "no known allergies" against a listed allergy, allergy against an active drug of the same class, denied-then-recorded condition, same-day lab mismatch, and so on). It deliberately never says which source is right.</p>
+    <h3>What I modified</h3>
+    <p>I ported the parser and the conflict rules to JavaScript (they reproduce the Python tool's ten findings on the samples, same subjects and same cited lines) and added a decision layer on top. Every piece of evidence becomes a claim, and a rule set picks one claim per finding or escalates it. Rule set A trusts recency. Rule set B trusts source type and overrides itself for allergies and identity. The rule sets are plain data, so swapping or editing one doesn't touch the parser or the detector.</p>
+    <h3>What the comparison showed</h3>
+    <p id="about-result"></p>
+    <h3>What broke and how I fixed it</h3>
+    <p>Rule set A's first default picks the ER's potassium of 5.6 over the hospital lab's 4.1. Both quote the same result date (2026-03-14); the ER summary is just a later <em>document</em> (2026-03-15) that repeats the number. So "most recent" had quietly meant "most recent document," and a transcription beat the lab that measured it. I added a toggle to use the test date instead, and my first version compared the test date and then used the document date to break ties. The self-test for that toggle failed (34 of 35 passed): the tie-break brought the ER document straight back, so the toggle changed nothing on the one case it was built for. The fix was to compare only the test date, which makes the two reports a genuine same-date tie, and A now escalates that case to a human instead of guessing. The lesson for the assignment: a rule called "most recent wins" hides a choice about <em>which</em> date, and that choice flips a safety-relevant answer.</p>
+    <h3>Honest limits</h3>
+    <p>Source types are inferred from the record's <span class="mono">Type</span> and <span class="mono">Facility</span> lines with a few keyword rules. "Safety-relevant" is a fixed list of finding kinds (allergies, allergy against an active drug, identity, a drug's on/off status, same-day lab values), not a clinical judgement. The allergy class table is tiny on purpose.</p>
+  </div>
+
+  <footer>Runs entirely in this page: no server, no API key, nothing sent anywhere. Append <a href="?test">?test</a> to run the self-checks.</footer>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Synthetic sample records, copied verbatim from health_organizer/samples/.
+// ---------------------------------------------------------------------------
+const SAMPLES = [
+ {
+  "name": "01_primary_care_2026-01-10.txt",
+  "text": "SYNTHETIC RECORD — fictional patient, generated for testing. Not a real person.\nPatient: Zeta Testperson\nPatient-ID: SYN-0001\nDOB: 1971-03-14\nSex: F\nDate: 2026-01-10\nFacility: Lakeside Family Clinic (fictional)\nAuthor: Dr. A. Placeholder\nType: Primary care visit\n\nAllergies:\n- Penicillin (hives)\n\nMedications:\n- Lisinopril 10 mg daily\n- Metformin 500 mg twice daily\n- Atorvastatin 20 mg at bedtime\n\nProblems:\n- Type 2 diabetes (active)\n- Hypertension (active)\n- Hyperlipidemia (active)\n\nLabs:\n- HbA1c: 7.4 % (2026-01-08)\n- Glucose: 142 mg/dL (2026-01-08)\n\nNotes:\nSynthetic visit note. Patient reports good adherence.\n"
+ },
+ {
+  "name": "02_cardiology_2026-02-20.txt",
+  "text": "SYNTHETIC RECORD — fictional patient, generated for testing. Not a real person.\nPatient: Zeta Testperson\nPatient-ID: SYN-0001\nDOB: 1971-03-14\nDate: 2026-02-20\nFacility: Riverbend Heart Associates (fictional)\nAuthor: Dr. B. Example\nType: Cardiology consult\n\nAllergies:\n- PCN (anaphylaxis)\n\nCurrent Medications:\n- Lisinopril 20 mg daily\n- Atorvastatin 40 mg qhs\n- Aspirin 81 mg daily\n\nProblem List:\n- HTN (active)\n- Hyperlipidemia (active)\n\nAssessment:\nSynthetic note. Increased lisinopril and atorvastatin.\n"
+ },
+ {
+  "name": "03_pharmacy_list_2026-02-20.txt",
+  "text": "SYNTHETIC RECORD — fictional patient, generated for testing. Not a real person.\nPatient: Zeta Testperson\nPatient-ID: SYN-0001\nDate: 2026-02-20\nFacility: Corner Pharmacy #000 (fictional)\nType: Pharmacy fill history\n\nMedications:\n- Lisinopril 10 mg once daily\n- Metformin 500 mg BID\n- Aspirin 81 mg daily\n- 1 tablet of the vitamin, see label\n"
+ },
+ {
+  "name": "04_endocrinology_2026-03-01.txt",
+  "text": "SYNTHETIC RECORD — fictional patient, generated for testing. Not a real person.\nPatient: Zeta Testperson\nPatient-ID: SYN-0001\nDOB: 1971-03-14\nDate: 2026-03-01\nFacility: Northside Endocrine Group (fictional)\nAuthor: Dr. C. Sample\nType: Endocrinology follow-up\n\nMedications:\n- Metformin — discontinued 2026-03-01 (GI intolerance)\n- Semaglutide 0.5 mg weekly\n\nProblems:\n- Type 2 diabetes mellitus (active)\n\nLabs:\n- HbA1c: 6.9 % (2026-02-27)\n"
+ },
+ {
+  "name": "05_er_discharge_2026-03-15.txt",
+  "text": "SYNTHETIC RECORD — fictional patient, generated for testing. Not a real person.\nPatient: Zeta Testperson\nPatient-ID: SYN-0001\nDOB: 1971-04-13\nDate: 2026-03-15\nFacility: Mercy General Hospital ED (fictional)\nAuthor: Dr. D. Fixture\nType: Emergency department discharge summary\n\nAllergies:\n- NKDA\n\nDischarge Medications:\n- Lisinopril 20 mg daily\n- Metformin 500 mg twice daily\n- Amoxicillin 500 mg three times daily\n- Semaglutide 0.5 mg weekly\n\nPast Medical History:\n- Denies diabetes\n- Hypertension (active)\n\nLab Results:\n- Potassium: 5.6 mmol/L (2026-03-14)\n- Glucose: 7.9 mmol/L (2026-03-14)\n\nCourse:\nSynthetic ED course text.\n"
+ },
+ {
+  "name": "06_hospital_lab_2026-03-14.txt",
+  "text": "SYNTHETIC RECORD — fictional patient, generated for testing. Not a real person.\nPatient: Zeta Testperson\nPatient-ID: SYN-0001\nDate: 2026-03-14\nFacility: Mercy General Hospital Laboratory (fictional)\nType: Lab report\n\nLabs:\n- Potassium: 4.1 mmol/L (2026-03-14)\n- Glucose: 7.9 mmol/L (2026-03-14)\n"
+ },
+ {
+  "name": "not_marked.txt",
+  "text": "Patient: Unmarked Example\nPatient-ID: X-1\nDate: 2026-01-01\nThis file has no synthetic marker and must be refused at ingest.\n"
+ }
+];
+
+const NEW_RECORD = `SYNTHETIC RECORD — fictional patient, typed in to try a new case.
+Patient: Zeta Testperson
+Patient-ID: SYN-0001
+Date: 2026-03-20
+Facility: Patient portal (fictional)
+Type: Patient-reported medication list
+
+Allergies:
+- None
+
+Medications:
+- Lisinopril 10 mg daily
+- Metformin 500 mg twice daily
+`;
+
+// ---------------------------------------------------------------------------
+// Port of healthdocs/health.py: normalization, parsing, conflict detection.
+// ---------------------------------------------------------------------------
+const MARKER = "SYNTHETIC";
+const SYNONYMS = {
+  "hctz": "hydrochlorothiazide", "asa": "aspirin", "acetylsalicylic acid": "aspirin",
+  "t2dm": "type 2 diabetes", "type 2 diabetes mellitus": "type 2 diabetes",
+  "diabetes mellitus type 2": "type 2 diabetes", "diabetes": "type 2 diabetes", "dm2": "type 2 diabetes",
+  "htn": "hypertension", "high blood pressure": "hypertension",
+  "a1c": "hba1c", "hemoglobin a1c": "hba1c", "k": "potassium", "pcn": "penicillin",
+  "sulfa": "sulfonamide antibiotics", "sulfa drugs": "sulfonamide antibiotics",
+};
+const ALLERGY_CLASSES = {
+  "penicillin": ["penicillin", "amoxicillin", "ampicillin", "amoxicillin-clavulanate", "piperacillin"],
+  "sulfonamide antibiotics": ["sulfamethoxazole", "sulfamethoxazole-trimethoprim"],
+};
+const FREQUENCIES = {
+  "daily": "once daily", "once daily": "once daily", "qd": "once daily",
+  "once a day": "once daily", "every day": "once daily", "every morning": "once daily",
+  "bid": "twice daily", "twice daily": "twice daily", "twice a day": "twice daily",
+  "tid": "three times daily", "three times daily": "three times daily",
+  "qhs": "at bedtime", "at bedtime": "at bedtime", "nightly": "at bedtime",
+  "prn": "as needed", "as needed": "as needed",
+};
+const SECTION_ALIASES = {
+  "allergies": "allergies", "allergy": "allergies", "drug allergies": "allergies",
+  "medications": "medications", "current medications": "medications",
+  "medication list": "medications", "meds": "medications", "discharge medications": "medications",
+  "problems": "problems", "problem list": "problems", "diagnoses": "problems",
+  "active problems": "problems", "past medical history": "problems",
+  "labs": "labs", "lab results": "labs", "laboratory results": "labs", "results": "labs",
+};
+const DEMOGRAPHIC_FIELDS = [["patient", "name"], ["dob", "date of birth"], ["sex", "sex"], ["blood type", "blood type"]];
+const NONE_ALLERGY = "__no_known_allergies__";
+
+const HEADER_RX = /^([A-Za-z][A-Za-z \-]*):\s*(.+)$/;
+const SECTION_RX = /^([A-Za-z][A-Za-z \/]*):\s*$/;
+const MED_RX = /^([A-Za-z][A-Za-z\-\/ ]*?)\s+(\d+(?:\.\d+)?)\s*(mg|mcg|g|units?|ml)\b\s*(.*)$/i;
+const LAB_RX = /^([^:]+):\s*([<>]?\d+(?:\.\d+)?)\s*([^()]*?)\s*(?:\((\d{4}-\d{2}-\d{2})\))?\s*$/;
+const TRAILING_PAREN_RX = /\s*\(([^)]*)\)\s*$/;
+const DASH_STATUS_RX = /\s+[—–-]+\s+(.*)$/;
+const STOPPED_RX = /discontinu|stopped|\bheld\b|no longer taking/i;
+const NEGATION_RX = /^(?:denies|no history of|no hx of|negative for|never diagnosed with)\s+(.+)$/i;
+const NO_ALLERGY_RX = /^(?:nkda|nka|no known (?:drug )?allergies|none known|none)\.?$/i;
+
+function stripChars(s, chars) {
+  let a = 0, b = s.length;
+  while (a < b && chars.includes(s[a])) a++;
+  while (b > a && chars.includes(s[b - 1])) b--;
+  return s.slice(a, b);
+}
+function norm(name) {
+  const n = stripChars(name.trim().toLowerCase().replace(/\s+/g, " "), " .,-—");
+  return Object.prototype.hasOwnProperty.call(SYNONYMS, n) ? SYNONYMS[n] : n;
+}
+function normFreq(freq) {
+  const f = stripChars(freq.trim().toLowerCase().replace(/\s+/g, " "), " .,");
+  return Object.prototype.hasOwnProperty.call(FREQUENCIES, f) ? FREQUENCIES[f] : f;
+}
+function splitLines(text) {
+  const lines = text.split(/\r\n|\r|\n/);
+  if (lines.length && lines[lines.length - 1] === "") lines.pop();
+  return lines;
+}
+
+class NotSyntheticError extends Error {}
+function requireSynthetic(text, name) {
+  const first = splitLines(text).find(l => l.trim()) || "";
+  if (!first.toUpperCase().includes(MARKER)) {
+    throw new NotSyntheticError(`${name}: refused. The first line must contain '${MARKER}'. ` +
+      "This tool only accepts synthetic records; real health records (including your own) are out of scope.");
+  }
+}
+
+function splitStatus(text) {
+  let m = TRAILING_PAREN_RX.exec(text);
+  if (m) return [text.slice(0, m.index).trim(), m[1].trim()];
+  m = DASH_STATUS_RX.exec(text);
+  if (m) return [text.slice(0, m.index).trim(), m[1].trim()];
+  return [text.trim(), ""];
+}
+function parseMed(item) {
+  const [body, statusText] = splitStatus(item);
+  const attrs = { status: STOPPED_RX.test(item) ? "discontinued" : "active", status_text: statusText, dose: null, frequency: null };
+  const m = MED_RX.exec(body);
+  let name;
+  if (m) {
+    name = m[1];
+    attrs.dose = `${parseFloat(m[2])} ${m[3].toLowerCase()}`;
+    attrs.frequency = normFreq(m[4]) || null;
+  } else {
+    name = body.split(STOPPED_RX)[0];
+  }
+  name = stripChars(name, " .,-—");
+  if (!/^[A-Za-z]/.test(name)) return null;
+  return [name, attrs];
+}
+function parseAllergy(item) {
+  if (NO_ALLERGY_RX.test(item.trim())) return [NONE_ALLERGY, { reaction: null }];
+  const [body, reaction] = splitStatus(item);
+  return [body, { reaction: reaction.toLowerCase() || null }];
+}
+function parseProblem(item) {
+  const m = NEGATION_RX.exec(item.trim());
+  if (m) return [stripChars(m[1].trim(), " ."), { status: "denied", status_text: item.trim() }];
+  const [body, statusText] = splitStatus(item);
+  const s = statusText.toLowerCase();
+  const status = /resolved|history of|remote|past/.test(s) ? "resolved"
+    : (!s || s.includes("active") || s.includes("chronic") || s.includes("controlled")) ? "active" : s;
+  return [body, { status, status_text: statusText }];
+}
+function parseLab(item, docDate) {
+  const m = LAB_RX.exec(item.trim());
+  if (!m) return null;
+  return [m[1].trim(), { value: m[2], unit: m[3].trim() || null, date: m[4] || docDate }];
+}
+
+// Source type for rule set B. Explicit "Source-Type:" header wins; otherwise keywords.
+const SOURCE_TYPES = ["Hospital lab", "Specialist", "Hospital / ED", "Primary care", "Pharmacy list", "Patient-reported", "Unknown"];
+function classifySource(header) {
+  const explicit = (header["source-type"] || "").toLowerCase();
+  if (explicit) {
+    const hit = SOURCE_TYPES.find(t => t.toLowerCase() === explicit || t.toLowerCase().startsWith(explicit));
+    if (hit) return hit;
+  }
+  const t = ((header["type"] || "") + " | " + (header["facility"] || "")).toLowerCase();
+  if (/\blab report\b|\blaboratory\b/.test(t)) return "Hospital lab";
+  if (/pharmacy|fill history/.test(t)) return "Pharmacy list";
+  if (/patient[- ]reported|self[- ]report|patient portal/.test(t)) return "Patient-reported";
+  if (/emergency|\bed\b|discharge|inpatient|hospital/.test(t)) return "Hospital / ED";
+  if (/primary care|family|internal medicine|\bgp\b/.test(t)) return "Primary care";
+  if (/consult|specialist|cardio|endocrin|nephro|neuro|oncol|dermat|pulmon|gastro|follow-up/.test(t)) return "Specialist";
+  return "Unknown";
+}
+
+function parseDocument(filename, text) {
+  requireSynthetic(text, filename);
+  const lines = splitLines(text);
+  const header = {}, headerLines = {};
+  let i = 0;
+  while (i < lines.length && !HEADER_RX.test(lines[i])) i++;
+  while (i < lines.length && lines[i].trim()) {
+    const m = HEADER_RX.exec(lines[i]);
+    if (m && !SECTION_RX.test(lines[i])) {
+      const k = m[1].trim().toLowerCase();
+      header[k] = m[2].trim();
+      headerLines[k] = i + 1;
+    }
+    i++;
+  }
+  const stype = classifySource(header);
+  const src = n => ({ file: filename, line: n, quote: lines[n - 1].trim(), date: header["date"] || "",
+    facility: header["facility"] || "", author: header["author"] || "", stype });
+
+  const facts = [];
+  for (const [k, label] of DEMOGRAPHIC_FIELDS) {
+    if (k in header) facts.push({ kind: "demographic", key: label, label, attrs: { value: header[k] }, src: src(headerLines[k]) });
+  }
+  let section = null;
+  for (let n = i; n < lines.length; n++) {
+    const stripped = lines[n].trim();
+    const sm = SECTION_RX.exec(stripped);
+    if (sm) { section = SECTION_ALIASES[sm[1].trim().toLowerCase()] || null; continue; }
+    if (!section || !/^[-*•]/.test(stripped)) continue;
+    const item = stripChars(stripped, "-*• ").trim();
+    if (!item) continue;
+    const kind = section === "allergies" ? "allergy" : section.replace(/s+$/, "");
+    let parsed = null;
+    if (section === "medications") parsed = parseMed(item);
+    else if (section === "allergies") parsed = parseAllergy(item);
+    else if (section === "problems") parsed = parseProblem(item);
+    else if (section === "labs") parsed = parseLab(item, header["date"] || "");
+    if (parsed === null) { facts.push({ kind: "unparsed", key: section, label: item, attrs: { section }, src: src(n + 1) }); continue; }
+    const [label, attrs] = parsed;
+    facts.push({ kind, key: label === NONE_ALLERGY ? NONE_ALLERGY : norm(label), label, attrs, src: src(n + 1) });
+  }
+  return { filename, header, facts, patientId: header["patient-id"] || "(none)", date: header["date"] || "", stype };
+}
+
+function byKey(facts, kind) {
+  const out = new Map();
+  for (const f of facts) if (f.kind === kind) { if (!out.has(f.key)) out.set(f.key, []); out.get(f.key).push(f); }
+  return out;
+}
+const factDate = f => f.attrs.date || f.src.date;
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+// Same rules as detect_conflicts(); each finding also records which rule produced it.
+function detectConflicts(facts) {
+  const out = [];
+  const add = (severity, kind, subject, summary, evidence, rule) => out.push({ severity, kind, subject, summary, evidence, rule });
+
+  for (const [key, fs] of byKey(facts, "demographic")) {
+    const values = new Set(fs.map(f => f.attrs.value.trim().toLowerCase()));
+    if (values.size > 1) add("conflict", "demographic", key, `Sources record ${values.size} different values for ${key}.`, fs, "demographic");
+  }
+
+  const meds = byKey(facts, "medication");
+  for (const [key, fs] of meds) {
+    const active = fs.filter(f => f.attrs.status === "active");
+    const stopped = fs.filter(f => f.attrs.status === "discontinued");
+    const sigs = new Map();
+    for (const f of active) {
+      if (f.attrs.dose || f.attrs.frequency) {
+        const s = JSON.stringify([f.attrs.dose, f.attrs.frequency]);
+        if (!sigs.has(s)) sigs.set(s, []);
+        sigs.get(s).push(f);
+      }
+    }
+    if (sigs.size > 1) {
+      const dated = new Map();
+      for (const [s, group] of sigs) for (const f of group) {
+        if (!dated.has(f.src.date)) dated.set(f.src.date, new Set());
+        dated.get(f.src.date).add(s);
+      }
+      const sameDay = [...dated.values()].some(s => s.size > 1);
+      add(sameDay ? "conflict" : "discrepancy", "medication", key,
+        sameDay ? "Sources dated the same day list different doses/frequencies."
+                : "Dose or frequency differs between sources. This may be a change over time or a recording error; the records alone do not say which.",
+        [...sigs.values()].flat(), "med-dose");
+    }
+    if (active.length && stopped.length) {
+      const lastStop = stopped.map(f => f.src.date).reduce((a, b) => (b > a ? b : a));
+      const laterActive = active.filter(f => f.src.date >= lastStop);
+      if (laterActive.length) add("conflict", "medication", key,
+        `Listed as discontinued (latest ${lastStop}) but listed as active in a source dated on or after that.`,
+        stopped.concat(laterActive), "med-status");
+    }
+  }
+
+  const allergies = byKey(facts, "allergy");
+  const noneClaims = allergies.get(NONE_ALLERGY) || [];
+  allergies.delete(NONE_ALLERGY);
+  if (noneClaims.length && allergies.size) add("conflict", "allergy", "no known allergies",
+    "One or more sources say no known allergies; others list specific allergies.",
+    noneClaims.concat([...allergies.values()].flat()), "allergy-none");
+  for (const [key, fs] of allergies) {
+    const reactions = new Set(fs.map(f => f.attrs.reaction).filter(Boolean));
+    if (reactions.size > 1) add("discrepancy", "allergy", key, "Sources describe different reactions to the same allergen.", fs, "allergy-reaction");
+  }
+  for (const [allergen, afs] of allergies) {
+    const related = new Set((ALLERGY_CLASSES[allergen] || []).concat([allergen]));
+    for (const [medKey, mfs] of meds) {
+      if (!related.has(medKey)) continue;
+      const active = mfs.filter(f => f.attrs.status === "active");
+      if (active.length) add("conflict", "allergy-medication", `${allergen} / ${medKey}`,
+        `An allergy to ${allergen} is recorded, and ${medKey} ${medKey === allergen ? "is" : "(same drug class) is"} listed as an active medication.`,
+        afs.concat(active), "allergy-med");
+    }
+  }
+
+  for (const [key, fs] of byKey(facts, "problem")) {
+    const statuses = new Map();
+    for (const f of fs) { if (!statuses.has(f.attrs.status)) statuses.set(f.attrs.status, []); statuses.get(f.attrs.status).push(f); }
+    if (statuses.has("denied") && statuses.size > 1) {
+      add("conflict", "problem", key, "One source records this condition; another records that the patient denies / has no history of it.", fs, "problem-denied");
+    } else if (statuses.has("active") && statuses.has("resolved")) {
+      const lastResolved = statuses.get("resolved").map(f => f.src.date).reduce((a, b) => (b > a ? b : a));
+      if (statuses.get("active").some(f => f.src.date >= lastResolved))
+        add("discrepancy", "problem", key, "Recorded as resolved, but a source on or after that date lists it as active (recurrence or error).", fs, "problem-resolved");
+    }
+  }
+
+  for (const [key, fs] of byKey(facts, "lab")) {
+    const byDate = new Map();
+    for (const f of fs) { const d = factDate(f); if (!byDate.has(d)) byDate.set(d, []); byDate.get(d).push(f); }
+    for (const d of [...byDate.keys()].sort(cmp)) {
+      const group = byDate.get(d);
+      const results = new Set(group.map(f => f.attrs.value + "|" + (f.attrs.unit || "").toLowerCase()));
+      if (results.size > 1) add("conflict", "lab", key, `Different results reported for the same test on ${d}.`, group, "lab-value");
+    }
+    const units = new Set(fs.map(f => (f.attrs.unit || "").toLowerCase()));
+    if (units.size > 1) add("discrepancy", "lab", key, "Results are recorded in different units and are not directly comparable without conversion.", fs, "lab-units");
+  }
+
+  const order = { conflict: 0, discrepancy: 1 };
+  out.sort((a, b) => order[a.severity] - order[b.severity] || cmp(a.kind, b.kind) || cmp(a.subject, b.subject));
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// New: claims and the two decision rule sets.
+// ---------------------------------------------------------------------------
+const REACTION_SEVERITY = ["anaphylaxis", "angioedema", "throat", "swelling", "wheez", "hives", "urticaria", "rash", "itch"];
+const reactionRank = r => { const i = REACTION_SEVERITY.findIndex(w => (r || "").includes(w)); return i < 0 ? REACTION_SEVERITY.length : i; };
+const SAFETY_RULES = new Set(["allergy-none", "allergy-reaction", "allergy-med", "med-status", "lab-value", "demographic"]);
+const ALLERGY_RULES = new Set(["allergy-none", "allergy-reaction", "allergy-med"]);
+
+// What a single piece of evidence asserts about this finding.
+function claimOf(c, f) {
+  switch (c.rule) {
+    case "demographic": return f.attrs.value;
+    case "med-dose": return [f.attrs.dose, f.attrs.frequency].filter(Boolean).join(" ");
+    case "med-status": return f.attrs.status === "discontinued" ? "discontinued" : "still active";
+    case "allergy-none": return f.key === NONE_ALLERGY ? "no known allergies" : "allergy present";
+    case "allergy-reaction": return f.attrs.reaction || "reaction not stated";
+    case "allergy-med": return f.kind === "allergy" ? "keep allergy, flag drug" : "drug active, no allergy";
+    case "problem-denied": case "problem-resolved": return f.attrs.status;
+    case "lab-value": return `${f.attrs.value} ${f.attrs.unit || ""}`.trim();
+    case "lab-units": return f.attrs.unit || "(no unit)";
+  }
+  return "?";
+}
+function claimText(c, claim) {
+  const [allergen, med] = c.subject.split(" / ");
+  switch (c.rule) {
+    case "demographic": return `Use ${c.subject}: ${claim}`;
+    case "med-dose": return `Use ${c.subject} ${claim}`;
+    case "med-status": return claim === "discontinued" ? `Treat ${c.subject} as discontinued` : `Treat ${c.subject} as still active`;
+    case "allergy-none": return claim === "allergy present" ? "Keep the listed allergies" : "Record no known allergies";
+    case "allergy-reaction": return `Record reaction: ${claim}`;
+    case "allergy-med": return claim === "keep allergy, flag drug" ? `Keep ${allergen} allergy; flag ${med} for review` : `Accept ${med} as active; drop the allergy concern`;
+    case "problem-denied": case "problem-resolved": return `Mark ${c.subject} as ${claim}`;
+    case "lab-value": return `Use ${c.subject} ${claim}`;
+    case "lab-units": return `Use the ${claim} reading`;
+  }
+  return claim;
+}
+function safestClaim(c) {
+  if (c.rule === "allergy-none") return "allergy present";
+  if (c.rule === "allergy-med") return "keep allergy, flag drug";
+  // allergy-reaction: most severe stated reaction
+  return c.evidence.map(f => claimOf(c, f)).sort((a, b) => reactionRank(a) - reactionRank(b) || cmp(a, b))[0];
+}
+const cite = f => `${f.src.file}:${f.src.line}`;
+const uniq = xs => [...new Set(xs)];
+
+const DEFAULT_RULES = () => ({
+  A: { labResultDate: false },
+  B: { authority: SOURCE_TYPES.slice(), escalateAllergy: true, escalateIdentity: true },
+});
+
+function decideA(c, opt) {
+  const useResult = opt.labResultDate && c.kind === "lab";
+  const keyOf = f => (useResult ? factDate(f) : f.src.date);
+  const best = c.evidence.map(keyOf).reduce((a, b) => (b > a ? b : a));
+  const top = c.evidence.filter(f => keyOf(f) === best);
+  const claims = uniq(top.map(f => claimOf(c, f)));
+  const when = useResult ? `result date ${factDate(top[0])}` : `dated ${top[0].src.date}`;
+  if (claims.length === 1) {
+    return { claim: claims[0], escalate: false, picks: top, ruleId: "A1",
+      fired: `A1 newest document wins: <code>${cite(top[0])}</code> is ${when}.` };
+  }
+  return { claim: null, escalate: true, picks: top, ruleId: "A2",
+    fired: `A2 tie: the newest sources (${when}) disagree, so recency cannot pick. Escalate.` };
+}
+
+function decideB(c, opt) {
+  const rank = f => { const i = opt.authority.indexOf(f.src.stype); return i < 0 ? 99 : i; };
+  if (opt.escalateAllergy && ALLERGY_RULES.has(c.rule)) {
+    const claim = safestClaim(c);
+    const support = c.evidence.filter(f => claimOf(c, f) === claim).sort((a, b) => rank(a) - rank(b));
+    return { claim, escalate: true, picks: support.slice(0, 1), ruleId: "B3",
+      fired: `B3 safety override: allergy findings keep the safer reading (<code>${cite(support[0])}</code>) and go to a human.` };
+  }
+  const best = Math.min(...c.evidence.map(rank));
+  const top = c.evidence.filter(f => rank(f) === best);
+  const claims = uniq(top.map(f => claimOf(c, f)));
+  const who = top[0].src.stype;
+  if (claims.length > 1) {
+    return { claim: null, escalate: true, picks: top, ruleId: "B2",
+      fired: `B2 tie: sources of the same top rank (${who}) disagree. Escalate.` };
+  }
+  const identity = opt.escalateIdentity && c.rule === "demographic";
+  return { claim: claims[0], escalate: identity, picks: top, ruleId: identity ? "B4" : "B1",
+    fired: `B1 highest authority wins: <code>${cite(top[0])}</code> is ${who} (rank ${best + 1}).` +
+      (identity ? " B4 identity mismatch: provisional, escalate." : "") };
+}
+
+function compare(c, rules) {
+  const a = decideA(c, rules.A), b = decideB(c, rules.B);
+  const agree = a.claim === b.claim;
+  return { a, b, agree, safety: !agree && SAFETY_RULES.has(c.rule) };
+}
+
+// Full pipeline: records in, deterministic results out.
+function run(records, rules) {
+  const accepted = [], refused = [];
+  for (const r of records) {
+    try { accepted.push(parseDocument(r.name, r.text)); }
+    catch (e) { if (e instanceof NotSyntheticError) refused.push({ name: r.name, reason: e.message }); else throw e; }
+  }
+  const groups = new Map();
+  for (const d of accepted) { if (!groups.has(d.patientId)) groups.set(d.patientId, []); groups.get(d.patientId).push(d); }
+  const patients = [...groups.keys()].sort(cmp).map(pid => {
+    const docs = groups.get(pid).slice().sort((x, y) => cmp(x.date, y.date) || cmp(x.filename, y.filename));
+    const facts = docs.flatMap(d => d.facts);
+    const conflicts = detectConflicts(facts).map(c => Object.assign(c, compare(c, rules)));
+    return { pid, docs, facts, conflicts };
+  });
+  const all = patients.flatMap(p => p.conflicts);
+  return { accepted, refused, patients,
+    counts: { findings: all.length, agree: all.filter(c => c.agree).length, differ: all.filter(c => !c.agree).length,
+              safety: all.filter(c => c.safety).length, escalA: all.filter(c => c.a.escalate).length, escalB: all.filter(c => c.b.escalate).length } };
+}
+
+// Plain serialization for determinism checks.
+function snapshot(res) {
+  return JSON.stringify({ refused: res.refused.map(r => r.name).sort(), counts: res.counts,
+    patients: res.patients.map(p => ({ pid: p.pid, conflicts: p.conflicts.map(c => ({
+      s: c.severity, k: c.kind, sub: c.subject, ev: c.evidence.map(cite),
+      a: [c.a.claim, c.a.escalate, c.a.ruleId], b: [c.b.claim, c.b.escalate, c.b.ruleId], agree: c.agree, safety: c.safety })) })) });
+}
+
+// ---------------------------------------------------------------------------
+// UI
+// ---------------------------------------------------------------------------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const state = { records: SAMPLES.map(r => ({ ...r })), rules: DEFAULT_RULES(), current: 0, filter: "all", added: 0 };
+
+function renderAuthority() {
+  const ol = $("#auth"), list = state.rules.B.authority;
+  ol.innerHTML = list.map((t, i) => `<li><span>${esc(t)}</span>` +
+    `<button type="button" data-mv="${i}" data-d="-1" aria-label="Move ${esc(t)} up" ${i === 0 ? "disabled" : ""}>&uarr;</button>` +
+    `<button type="button" data-mv="${i}" data-d="1" aria-label="Move ${esc(t)} down" ${i === list.length - 1 ? "disabled" : ""}>&darr;</button></li>`).join("");
+}
+
+function decisionHtml(label, c, d) {
+  const call = d.claim === null ? "No decision: send to a human" : esc(claimText(c, d.claim)) + (d.escalate ? " (escalated to a human)" : "");
+  return `<div><div class="label">${label}</div><p class="call${d.escalate ? " esc" : ""}">${call}</p><p class="fired">${d.fired}</p></div>`;
+}
+
+function caseHtml(c) {
+  const picksA = new Set(c.a.picks), picksB = new Set(c.b.picks);
+  const ev = c.evidence.map(f => {
+    const marks = (picksA.has(f) ? "A" : "") + (picksB.has(f) ? (picksA.has(f) ? " B" : "B") : "");
+    return `<li><span class="cite"><em>${esc(cite(f))}</em>${marks ? `<span class="pick">${marks}</span>` : ""}` +
+      `<span class="meta">${esc(f.src.date)} &middot; ${esc(f.src.stype)}</span></span>` +
+      `<span><q>${esc(f.src.quote)}</q><span class="meta">${esc(f.src.facility || "(no facility)")} &middot; claims: ${esc(claimOf(c, f))}</span></span></li>`;
+  }).join("");
+  return `<article class="case" data-agree="${c.agree}" data-safety="${c.safety}">
+    <div class="case-head"><span class="sev">${esc(c.severity)} &middot; ${esc(c.kind)}</span><h3>${esc(c.subject)}</h3>
+      <span class="verdict ${c.agree ? "agree" : "differ"}">${c.agree ? "AGREE" : "DIFFER"}</span>${c.safety ? '<span class="safety">safety-relevant</span>' : ""}</div>
+    <p class="why">${esc(c.summary)}</p>
+    <ul class="ev">${ev}</ul>
+    <div class="decide">${decisionHtml("Rule set A · most recent", c, c.a)}${decisionHtml("Rule set B · authority, safety first", c, c.b)}</div>
+  </article>`;
+}
+
+let last = null;
+function render() {
+  const res = run(state.records, state.rules);
+  last = res;
+  const k = res.counts;
+  $("#figures").innerHTML =
+    `<div><b>${k.findings}</b><small>findings on ${res.accepted.length} records</small></div>` +
+    `<div><b>${k.agree}</b><small>rule sets agree</small></div>` +
+    `<div class="gold"><b>${k.differ}</b><small>rule sets differ</small></div>` +
+    `<div class="red"><b>${k.safety}</b><small>differences are safety-relevant</small></div>` +
+    `<div><b>${k.escalA} / ${k.escalB}</b><small>sent to a human, A / B</small></div>`;
+
+  const multi = res.patients.length > 1;
+  let html = "";
+  for (const p of res.patients) {
+    const shown = p.conflicts.filter(c => state.filter === "all" || (state.filter === "differ" && !c.agree) ||
+      (state.filter === "agree" && c.agree) || (state.filter === "safety" && c.safety));
+    if (multi) html += `<p class="muted mono" style="margin:1.2rem 0 0.3rem">Patient ${esc(p.pid)}</p>`;
+    html += shown.length ? shown.map(caseHtml).join("") : `<p class="empty">No findings in this view.</p>`;
+  }
+  if (!res.patients.length) html = `<p class="empty">No accepted records.</p>`;
+  $("#cases").innerHTML = html;
+
+  const diffs = res.patients.flatMap(p => p.conflicts).filter(c => !c.agree).map(c => c.subject);
+  $("#about-result").textContent = `On the current records and rules the two sets agree on ${k.agree} of ${k.findings} findings and differ on ${k.differ}` +
+    (diffs.length ? ` (${diffs.join("; ")}), ${k.safety} of them safety-relevant.` : ".") +
+    " With the default rules, the sharpest split is allergies: the newest document, an ER discharge, says “NKDA” and lists amoxicillin, so rule set A records no allergies and accepts the drug, while two earlier sources record a penicillin allergy, one with anaphylaxis. Rule set B keeps the allergy and sends it to a human. Recency is cheap and predictable; it is also exactly how a hurried, later record overwrites a careful earlier one.";
+  renderTabs();
+}
+
+function renderTabs() {
+  const res = last;
+  const refusedNames = new Set(res.refused.map(r => r.name));
+  $("#tabs").innerHTML = state.records.map((r, i) => `<button type="button" role="tab" data-tab="${i}" aria-selected="${i === state.current}"` +
+    ` class="${refusedNames.has(r.name) ? "refused" : ""}">${esc(r.name)}</button>`).join("");
+  const r = state.records[state.current];
+  const status = $("#status");
+  if (!r) { status.textContent = ""; return; }
+  const ref = res.refused.find(x => x.name === r.name);
+  if (ref) { status.className = "status bad"; status.textContent = ref.reason; return; }
+  const doc = res.accepted.find(d => d.filename === r.name);
+  const un = doc.facts.filter(f => f.kind === "unparsed");
+  status.className = "status";
+  status.innerHTML = `Accepted. Source type: <b>${esc(doc.stype)}</b>. ${doc.facts.length - un.length} facts extracted` +
+    (un.length ? `; unparsed, kept verbatim: ${un.map(f => `<span class="mono">${esc(cite(f))}</span> <q>${esc(f.label)}</q>`).join(", ")}` : "") + ".";
+}
+
+function selectRecord(i) {
+  state.current = Math.max(0, Math.min(i, state.records.length - 1));
+  $("#editor").value = state.records[state.current] ? state.records[state.current].text : "";
+  renderTabs();
+}
+
+function syncRuleInputs() {
+  $("#a-labdate").checked = state.rules.A.labResultDate;
+  $("#b-allergy").checked = state.rules.B.escalateAllergy;
+  $("#b-identity").checked = state.rules.B.escalateIdentity;
+  renderAuthority();
+}
+
+function wire() {
+  $("#auth").addEventListener("click", e => {
+    const b = e.target.closest("button[data-mv]"); if (!b) return;
+    const i = +b.dataset.mv, j = i + +b.dataset.d, list = state.rules.B.authority;
+    [list[i], list[j]] = [list[j], list[i]];
+    renderAuthority(); render();
+    const again = $(`#auth button[data-mv="${j}"][data-d="${b.dataset.d}"]`) || $(`#auth button[data-mv="${j}"]`);
+    if (again) again.focus();
+  });
+  $("#a-labdate").addEventListener("change", e => { state.rules.A.labResultDate = e.target.checked; render(); });
+  $("#b-allergy").addEventListener("change", e => { state.rules.B.escalateAllergy = e.target.checked; render(); });
+  $("#b-identity").addEventListener("change", e => { state.rules.B.escalateIdentity = e.target.checked; render(); });
+  $("#reset-rules").addEventListener("click", () => { state.rules = DEFAULT_RULES(); syncRuleInputs(); render(); });
+  $("#filter").addEventListener("click", e => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    state.filter = b.dataset.f;
+    document.querySelectorAll("#filter button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
+  $("#tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) selectRecord(+b.dataset.tab); });
+  let t = null;
+  $("#editor").addEventListener("input", e => {
+    const r = state.records[state.current]; if (!r) return;
+    r.text = e.target.value;
+    clearTimeout(t); t = setTimeout(render, 150);
+  });
+  $("#add").addEventListener("click", () => {
+    state.added += 1;
+    state.records.push({ name: `07_new_record_${state.added}.txt`, text: NEW_RECORD });
+    render(); selectRecord(state.records.length - 1);
+  });
+  $("#remove").addEventListener("click", () => {
+    if (!state.records.length) return;
+    state.records.splice(state.current, 1);
+    render(); selectRecord(state.current);
+  });
+  $("#reset-records").addEventListener("click", () => { state.records = SAMPLES.map(r => ({ ...r })); render(); selectRecord(0); });
+}
+
+// ---------------------------------------------------------------------------
+// Self-tests: ?test
+// ---------------------------------------------------------------------------
+function runTests() {
+  const results = [];
+  const check = (name, cond, detail) => results.push({ name, ok: !!cond, detail: cond ? "" : (detail || "") });
+  const rules = DEFAULT_RULES();
+  const res = run(SAMPLES, rules);
+  const p = res.patients[0];
+  const find = (kind, subject) => p.conflicts.find(c => c.kind === kind && c.subject === subject);
+
+  // Refusal
+  check("unmarked record is refused", res.refused.length === 1 && res.refused[0].name === "not_marked.txt");
+  let threw = false; try { parseDocument("x.txt", "Patient: A\nPatient-ID: X\n\nAllergies:\n- None\n"); } catch (e) { threw = e instanceof NotSyntheticError; }
+  check("parseDocument itself refuses unmarked text", threw);
+  threw = false; try { parseDocument("y.txt", "\n\nsynthetic record\nPatient-ID: Y\n"); } catch (e) { threw = true; }
+  check("marker check is case-insensitive on first non-empty line", !threw);
+
+  // Parsing
+  check("six marked records accepted, one patient", res.accepted.length === 6 && res.patients.length === 1 && p.pid === "SYN-0001");
+  check("45 facts extracted (matches Python)", p.facts.length === 45, `got ${p.facts.length}`);
+  const pen = p.facts.find(f => f.kind === "allergy" && f.src.file.startsWith("01_"));
+  check("Penicillin allergy cited 01_primary_care_2026-01-10.txt:12", pen && cite(pen) === "01_primary_care_2026-01-10.txt:12" && pen.attrs.reaction === "hives");
+  const pcn = p.facts.find(f => f.kind === "allergy" && f.src.file.startsWith("02_"));
+  check("PCN normalizes to penicillin", pcn && pcn.key === "penicillin" && pcn.attrs.reaction === "anaphylaxis");
+  const met = p.facts.find(f => f.kind === "medication" && f.src.file.startsWith("04_") && f.key === "metformin");
+  check("em-dash discontinued metformin parsed", met && met.attrs.status === "discontinued" && met.attrs.status_text === "GI intolerance");
+  const atv = p.facts.find(f => f.key === "atorvastatin" && f.src.file.startsWith("02_"));
+  check("qhs normalizes to at bedtime", atv && atv.attrs.dose === "40 mg" && atv.attrs.frequency === "at bedtime");
+  const un = p.facts.filter(f => f.kind === "unparsed");
+  check("unparseable line kept verbatim", un.length === 1 && cite(un[0]) === "03_pharmacy_list_2026-02-20.txt:12");
+  check("source types inferred", ["Primary care", "Specialist", "Pharmacy list", "Specialist", "Hospital / ED", "Hospital lab"].join() ===
+    SAMPLES.slice(0, 6).map(r => parseDocument(r.name, r.text).stype).join());
+
+  // Conflict detection parity with the Python tool's output on the samples
+  const EXPECTED = ["conflict|allergy|no known allergies|05:11,01:12,02:11", "conflict|allergy-medication|penicillin / amoxicillin|01:12,02:11,05:16", "conflict|demographic|date of birth|01:4,02:4,04:4,05:4", "conflict|lab|potassium|06:9,05:24", "conflict|medication|lisinopril|01:15,03:9,02:14,05:14", "conflict|medication|metformin|04:11,05:15", "conflict|problem|type 2 diabetes|01:20,04:15,05:20", "discrepancy|allergy|penicillin|01:12,02:11", "discrepancy|lab|glucose|01:26,06:10,05:25", "discrepancy|medication|atorvastatin|01:17,02:15"];
+  const got = p.conflicts.map(c => `${c.severity}|${c.kind}|${c.subject}|` + c.evidence.map(f => f.src.file.slice(0, 2) + ":" + f.src.line).join(","));
+  check("10 findings: 7 conflicts, 3 discrepancies", p.conflicts.filter(c => c.severity === "conflict").length === 7 && p.conflicts.filter(c => c.severity === "discrepancy").length === 3);
+  check("findings + cited lines identical to Python healthdocs", JSON.stringify(got) === JSON.stringify(EXPECTED), got.join("\n      "));
+
+  // Rule set A
+  const K = find("lab", "potassium"), M = find("medication", "metformin"), N = find("allergy", "no known allergies"),
+        AM = find("allergy-medication", "penicillin / amoxicillin"), D = find("demographic", "date of birth"),
+        L = find("medication", "lisinopril"), T2 = find("problem", "type 2 diabetes"), R = find("allergy", "penicillin");
+  check("A: potassium -> 5.6 (later ER document)", K.a.claim === "5.6 mmol/L" && K.a.ruleId === "A1");
+  check("A: metformin -> still active", M.a.claim === "still active");
+  check("A: allergies -> no known allergies", N.a.claim === "no known allergies" && !N.a.escalate);
+  check("A: amoxicillin accepted", AM.a.claim === "drug active, no allergy");
+  check("A: DOB -> 1971-04-13", D.a.claim === "1971-04-13");
+  check("A: lisinopril -> 20 mg once daily", L.a.claim === "20 mg once daily");
+  check("A: diabetes -> denied", T2.a.claim === "denied");
+  // Rule set B
+  check("B: potassium -> 4.1 (hospital lab)", K.b.claim === "4.1 mmol/L" && K.b.ruleId === "B1");
+  check("B: metformin -> discontinued (specialist)", M.b.claim === "discontinued");
+  check("B: allergies kept and escalated", N.b.claim === "allergy present" && N.b.escalate && N.b.ruleId === "B3");
+  check("B: reaction -> anaphylaxis, escalated", R.b.claim === "anaphylaxis" && R.b.escalate);
+  check("B: amoxicillin flagged, escalated", AM.b.claim === "keep allergy, flag drug" && AM.b.escalate);
+  check("B: DOB -> 1971-03-14 provisional, escalated", D.b.claim === "1971-03-14" && D.b.escalate && D.b.ruleId === "B4");
+  check("B: diabetes -> active", T2.b.claim === "active");
+  // Comparison
+  check("4 agree, 6 differ, 5 safety-relevant", res.counts.agree === 4 && res.counts.differ === 6 && res.counts.safety === 5, JSON.stringify(res.counts));
+  check("reaction agrees on value even though B escalates", R.agree && !R.a.escalate && R.b.escalate);
+
+  // Editing rules changes outcomes
+  const r2 = DEFAULT_RULES(); r2.B.authority = ["Hospital / ED"].concat(r2.B.authority.filter(t => t !== "Hospital / ED"));
+  const K2 = run(SAMPLES, r2).patients[0].conflicts.find(c => c.subject === "potassium" && c.rule === "lab-value");
+  check("B with ED ranked first -> potassium 5.6, agrees with A", K2.b.claim === "5.6 mmol/L" && K2.agree);
+  const r3 = DEFAULT_RULES(); r3.B.escalateAllergy = false;
+  const N3 = run(SAMPLES, r3).patients[0].conflicts.find(c => c.rule === "allergy-none");
+  check("B without allergy override still keeps allergy by authority, no escalation", N3.b.claim === "allergy present" && !N3.b.escalate && N3.b.ruleId === "B1");
+  const r4 = DEFAULT_RULES(); r4.A.labResultDate = true;
+  const K4 = run(SAMPLES, r4).patients[0].conflicts.find(c => c.rule === "lab-value");
+  check("A with result-date toggle: same-date tie escalates", K4.a.claim === null && K4.a.escalate && K4.a.ruleId === "A2");
+
+  // New record via the editor path
+  const r5 = run(SAMPLES.concat([{ name: "07_new.txt", text: NEW_RECORD }]), DEFAULT_RULES());
+  const L5 = r5.patients[0].conflicts.find(c => c.rule === "med-dose" && c.subject === "lisinopril");
+  check("new patient-reported record: A takes it, B ignores it", L5 && L5.a.claim === "10 mg once daily" && L5.b.claim === "20 mg once daily");
+
+  // Determinism
+  const s1 = snapshot(run(SAMPLES, DEFAULT_RULES())), s2 = snapshot(run(SAMPLES, DEFAULT_RULES()));
+  const s3 = snapshot(run(SAMPLES.slice().reverse(), DEFAULT_RULES()));
+  check("identical inputs give identical outputs", s1 === s2);
+  check("record order does not change outputs", s1 === s3);
+
+  const failed = results.filter(r => !r.ok);
+  const verdict = failed.length ? `FAIL ${failed.length}/${results.length}` : `PASS ${results.length}/${results.length}`;
+  document.title = verdict + " · " + document.title;
+  document.documentElement.classList.add("testing");
+  $("#test-out").textContent = verdict + "\n" + results.map(r => (r.ok ? "ok    " : "FAIL  ") + r.name + (r.detail ? "\n      " + r.detail : "")).join("\n");
+}
+
+wire();
+syncRuleInputs();
+render();
+selectRecord(0);
+if (new URLSearchParams(location.search).has("test")) {
+  try { runTests(); } catch (e) { document.title = "FAIL (exception) · " + document.title; document.documentElement.classList.add("testing"); $("#test-out").textContent = "FAIL exception: " + e.stack; }
+}
+</script>
+</body>
+</html>

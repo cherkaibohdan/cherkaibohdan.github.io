@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What drives Demis Hassabis? · Bohdan Cherkai</title>
+<meta name="theme-color" content="#070d18">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#070d18; --ink:#ece7da; --muted:#8e9bb0; --rule:rgba(236,231,218,0.13); --gold:#d2ac62; --mono:"Geist Mono", ui-monospace, Menlo, monospace; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Geist", ui-sans-serif, system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 1.25rem clamp(1.25rem, 4vw, 2.5rem) 4rem; }
+  .wide { max-width: 60rem; }
+  a { color: inherit; text-decoration-color: var(--gold); text-underline-offset: 0.22em; }
+  a:hover { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .back { font-size: 0.9375rem; color: var(--muted); text-decoration: none; }
+  .kicker { margin: 2.5rem 0 0.3rem; font-family: var(--mono); font-size: 0.8125rem; color: var(--gold); }
+  h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; }
+  .lede { margin: 0.8rem 0 0; font-size: 1.1875rem; color: var(--muted); max-width: 40rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0 0; }
+  .btn { display: inline-block; padding: 0.6rem 1rem; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font-weight: 500; font-size: 0.9375rem; border-radius: 3px; }
+  .btn:hover { background: var(--gold); color: var(--bg); }
+  .btn.quiet { border-color: var(--rule); color: var(--ink); }
+  .btn.quiet:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
+  h2 { margin: 3rem 0 0.9rem; font-size: 1.3rem; font-weight: 600; letter-spacing: -0.015em; }
+  h3 { margin: 2rem 0 0.6rem; font-size: 1.0625rem; font-weight: 600; }
+  h4 { margin: 1.5rem 0 0.4rem; font-size: 1rem; font-weight: 600; color: var(--muted); }
+  p { margin: 0 0 1rem; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.2rem; }
+  li { margin: 0.25rem 0; }
+  code { font-family: var(--mono); font-size: 0.85em; color: var(--gold); }
+  pre { font-family: var(--mono); font-size: 0.8125rem; line-height: 1.5; background: rgba(236,231,218,0.04); border: 1px solid var(--rule); padding: 1rem; overflow-x: auto; }
+  blockquote { margin: 0 0 1rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 2px solid var(--gold); color: var(--muted); }
+  .facts { margin: 1.5rem 0 0; display: grid; grid-template-columns: 9rem 1fr; border-top: 1px solid var(--rule); }
+  .facts dt, .facts dd { margin: 0; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  .facts dt { color: var(--muted); font-size: 0.9375rem; }
+  @media (max-width: 32rem) { .facts { grid-template-columns: 1fr; } .facts dt { border-bottom: 0; padding-bottom: 0; } }
+  .table { overflow-x: auto; margin: 0 0 1.25rem; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--muted); font-weight: 500; }
+  .doc { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  audio { width: 100%; margin: 1.5rem 0 0; }
+  .note { font-size: 0.9375rem; color: var(--muted); }
+  footer { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html#builds">← Bohdan Cherkai</a>
+
+<p class="kicker">Assignment, Sept 22</p>
+<h1>A small question: what drives Demis Hassabis?</h1>
+<p class="lede">A psychological video essay on Sebastian Mallaby's <em>The Infinity Machine</em>, shot as a midnight kitchen documentary with very dry humour.</p>
+<div class="actions">
+  <a class="btn" href="https://openart.ai/suite/share/QnFPUk5xakt4ZmIweDdCWmlxY3Y7aHR0cHM6Ly9jZG4ub3BlbmFydC5haS9vcGVuYXJ0LWFpL3Byb2R1Y3Rpb24vMjAyNi0wOS9jcmVhdGUtdmlkZW8veEZ5OVRRSnZ4TlZRMnM2cXI3bzgvY2d0LTIwMjYwOTI0MTEyNzE4LTdlZno3XzE3OTAyMjA1OTA5NjBfYmIwYjk1NDQubXA0" rel="noopener">Watch the video</a>
+</div>
+<dl class="facts">
+  <dt>Brief</dt><dd>A psychological analysis of what drives Hassabis's consequential decisions, supported by episodes from Mallaby, in video format.</dd>
+  <dt>Argument</dt><dd>Hassabis is sustained by a need for knowledge and understanding. His intelligence makes the pursuit possible; curiosity motivates it. Founding DeepMind can be read as a way to gather the resources his questions need.</dd>
+  <dt>Lenses</dt><dd>Intrinsic motivation, and identity-based motivation, used as interpretive lenses rather than diagnoses.</dd>
+  <dt>Made with</dt><dd>AI video generation on OpenArt</dd>
+</dl>
+<footer>BUS 3221 Managing AI, Washington and Lee University, fall 2026.</footer>
+</div>
+</body>
+</html>

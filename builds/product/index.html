@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Parametric Phone Stand · Bohdan Cherkai</title>
+<meta name="description" content="An editable, code-generated 3D-printable phone stand. Change the parameters, watch the mesh rebuild, download the STL or the CadQuery script." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #070d18;
+    --text: #ece7da;
+    --muted: #8e9bb0;
+    --line: rgba(236,231,218,0.13);
+    --gold: #d2ac62;
+    --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--text); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 28px 64px; }
+  .back { font-size: 13px; color: var(--muted); text-decoration: none; letter-spacing: 0.01em; }
+  .back:hover { color: var(--text); }
+  header { margin: 34px 0 26px; }
+  .eyebrow { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+  h1 { font-weight: 500; font-size: clamp(28px, 4.2vw, 42px); letter-spacing: -0.02em; margin: 10px 0 10px; line-height: 1.1; }
+  .lede { color: var(--muted); max-width: 640px; font-size: 15.5px; line-height: 1.55; margin: 0; }
+
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .viewer { position: relative; min-height: 560px; border-right: 1px solid var(--line); }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #view:active { cursor: grabbing; }
+  .hint { position: absolute; left: 16px; bottom: 14px; font-family: var(--mono); font-size: 11px; color: var(--muted); pointer-events: none; }
+  .axes { position: absolute; right: 16px; bottom: 14px; font-family: var(--mono); font-size: 11px; color: var(--muted); pointer-events: none; }
+  #glfail { position: absolute; inset: 0; display: none; place-items: center; color: var(--muted); font-size: 14px; padding: 24px; text-align: center; }
+
+  .panel { padding: 18px 0 18px 24px; }
+  .group-title { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 4px 0 10px; }
+  .param { padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .param:last-of-type { border-bottom: 0; }
+  .param .row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .param label { font-size: 13.5px; }
+  .param .num { display: flex; align-items: baseline; gap: 4px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .param input[type=number] { width: 64px; background: transparent; border: 1px solid var(--line); color: var(--text); font-family: var(--mono); font-size: 12.5px; padding: 3px 6px; border-radius: 3px; text-align: right; }
+  .param input[type=number]:focus { outline: none; border-color: var(--gold); }
+  .param input[type=number].bad { border-color: #d77a5f; color: #f0b9a6; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 18px; background: transparent; margin: 6px 0 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--line); }
+  input[type=range]::-moz-range-track { height: 2px; background: var(--line); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); margin-top: -5px; border: 0; }
+  input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); border: 0; }
+  input[type=range]:disabled { opacity: 0.35; }
+  .toggle { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
+  .toggle input { accent-color: var(--gold); width: 15px; height: 15px; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  #msg { margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: #f0b9a6; border-left: 2px solid #d77a5f; padding: 2px 0 2px 10px; display: none; }
+  #msg.on { display: block; }
+  #msg ul { margin: 0; padding-left: 16px; }
+
+  .specs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+  .spec { padding: 16px 16px 16px 0; }
+  .spec + .spec { padding-left: 16px; border-left: 1px solid var(--line); }
+  .spec .k { font-size: 11.5px; color: var(--muted); letter-spacing: 0.02em; }
+  .spec .v { font-family: var(--mono); font-size: 19px; margin-top: 6px; letter-spacing: -0.01em; white-space: nowrap; }
+  .spec .v small { font-size: 12px; color: var(--muted); }
+  .assume { font-size: 12px; color: var(--muted); padding: 10px 0 0; line-height: 1.5; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; align-items: center; }
+  button { font-family: var(--sans); font-size: 13.5px; padding: 9px 14px; border-radius: 4px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text); }
+  button.primary { background: var(--gold); color: #12100a; border-color: var(--gold); font-weight: 500; }
+  button:hover { border-color: var(--gold); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  #status { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  details { margin-top: 18px; border-top: 1px solid var(--line); }
+  summary { cursor: pointer; padding: 12px 0; font-size: 13.5px; color: var(--muted); }
+  summary:hover { color: var(--text); }
+  pre { font-family: var(--mono); font-size: 12px; line-height: 1.55; color: #d9d3c4; background: rgba(236,231,218,0.035); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; overflow-x: auto; margin: 0 0 8px; }
+  #testout { display: none; margin-top: 22px; }
+  #testout.on { display: block; }
+
+  .about { margin-top: 54px; max-width: 700px; }
+  .about h2 { font-weight: 500; font-size: 20px; letter-spacing: -0.01em; margin: 0 0 14px; }
+  .about h3 { font-weight: 500; font-size: 14px; margin: 22px 0 6px; color: var(--gold); }
+  .about p { color: #c9c6bd; font-size: 14.5px; line-height: 1.65; margin: 0 0 10px; }
+  .about code { font-family: var(--mono); font-size: 12.5px; color: var(--text); }
+
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: 1fr; }
+    .viewer { min-height: 380px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .panel { padding: 16px 0; }
+    .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .spec, .spec + .spec { padding: 14px 12px 14px 0; border-left: 0; }
+    .spec:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line); }
+    .spec:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .spec:last-child { grid-column: 1 / -1; border-left: 0; padding-left: 0; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 18px 18px 48px; }
+    .viewer { min-height: 330px; }
+    .spec .v { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html#builds">&larr; Bohdan Cherkai</a>
+
+  <header>
+    <div class="eyebrow">BUS 3221 Managing AI &middot; Build &middot; Code-generated product</div>
+    <h1>Parametric phone stand</h1>
+    <p class="lede">A 3D-printable stand whose geometry is written as code. Every dimension below is a parameter: change one and the triangle mesh, the specs, the STL file and the CadQuery script all regenerate from the same numbers.</p>
+  </header>
+
+  <section class="stage">
+    <div class="viewer">
+      <canvas id="view" aria-label="3D view of the phone stand. Drag to orbit, scroll to zoom."></canvas>
+      <div id="glfail">WebGL is not available in this browser, so the 3D view is off. Parameters, specs and downloads still work.</div>
+      <div class="hint">drag to orbit &middot; scroll / pinch to zoom</div>
+      <div class="axes">grid 10 mm</div>
+    </div>
+    <div class="panel">
+      <div class="group-title">Parameters</div>
+      <div id="params"></div>
+      <div id="msg" role="alert"></div>
+    </div>
+  </section>
+
+  <div class="specs" id="specs">
+    <div class="spec"><div class="k">Bounding box</div><div class="v" id="s-bbox">-</div></div>
+    <div class="spec"><div class="k">Solid volume</div><div class="v" id="s-vol">-</div></div>
+    <div class="spec"><div class="k">PLA filament</div><div class="v" id="s-mass">-</div></div>
+    <div class="spec"><div class="k">Material cost</div><div class="v" id="s-cost">-</div></div>
+    <div class="spec"><div class="k">Mesh</div><div class="v" id="s-tris">-</div></div>
+  </div>
+  <div class="assume">Assumptions: PLA density 1.24 g/cm&sup3;; filament at <span style="font-family:var(--mono)">$20/kg</span> (typical 1 kg spool price, not a quote). Mass and cost are for a fully solid part, so they are an upper bound; a slicer at 20&ndash;30% infill will use less. Bounding box is width &times; depth &times; height.</div>
+
+  <div class="actions">
+    <button class="primary" id="dl">Download STL</button>
+    <button id="copy">Copy CadQuery script</button>
+    <button id="reset">Reset</button>
+    <span id="status"></span>
+  </div>
+
+  <details id="cqbox">
+    <summary>Show CadQuery script for the current parameters</summary>
+    <pre id="cq"></pre>
+  </details>
+
+  <pre id="testout"></pre>
+
+  <section class="about">
+    <h2>About this build</h2>
+    <p><strong style="font-weight:500">The product.</strong> A one-piece desk stand for a phone or small tablet. The device sits in a groove between a front lip and a back support tilted to your viewing angle. An optional slot in the lip lets a charging cable run out the front. It prints standing on its base with no supports: the only overhang is the back support, which leans at the viewing angle, so at the 50&deg; minimum its underside is still 40&deg; from vertical, inside the usual 45&deg; rule for FDM printers.</p>
+    <h3>How the geometry is generated</h3>
+    <p>The stand is a side profile (a polygon in the depth&ndash;height plane) pushed out along the width. The code computes the profile's points from the parameters with a little trigonometry. The groove width is <code>(device + 1 mm clearance) / sin(angle)</code>, because a tilted device takes up more floor than its thickness. The back support is a slab at the viewing angle whose bottom is cut flat where it meets the base. A small mesh builder then turns this into triangles. It splits the width into segments (lip, cable slot, lip), extrudes the outline of each segment, caps the two ends, and closes the faces at the edges of the slot. The same profile points also go into the binary STL writer and the CadQuery script, so the three outputs can't drift apart. The 3D view is about 150 lines of plain WebGL: flat shading from two lights, gold feature edges, a 10 mm ground grid and an orbit camera.</p>
+    <h3>What broke and how I fixed it</h3>
+    <p>My first rule for the lip said it had to stay 10&nbsp;mm below the top of the back support. When I wrote the <code>?test</code> case meant to trigger it (a 20&nbsp;mm lip with a 40&nbsp;mm support at 50&deg;), the numbers showed it could never fire. The shortest, flattest support allowed is still 40&nbsp;&times;&nbsp;sin&nbsp;50&deg; &asymp; 30.6&nbsp;mm tall, and the lip slider stops at 20&nbsp;mm. So the rule passed every input, and a stand with a lip covering the bottom of the screen got through. I changed it to "the lip may be at most half the support height", which matches the real problem (the lip hiding the screen). The test now confirms it rejects that case.</p>
+    <p style="color:var(--muted);font-size:13px">Append <code>?test</code> to the URL to run the built-in checks: the mesh is watertight, the volume matches a hand-derived formula, the STL triangle count matches, and bad inputs are rejected.</p>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ---------------- parameters ---------------- */
+const PARAMS = [
+  { key: "device", label: "Device thickness (with case)", unit: "mm", min: 6, max: 16, step: 0.5, def: 10 },
+  { key: "angle",  label: "Viewing angle",               unit: "°",  min: 50, max: 80, step: 1, def: 65, sub: "Tilt of the back support from the desk." },
+  { key: "width",  label: "Width",                        unit: "mm", min: 50, max: 200, step: 1, def: 80 },
+  { key: "wall",   label: "Wall & base thickness",        unit: "mm", min: 2, max: 8, step: 0.2, def: 3 },
+  { key: "lip",    label: "Front lip height",             unit: "mm", min: 4, max: 20, step: 0.5, def: 8 },
+  { key: "support",label: "Back support length",          unit: "mm", min: 40, max: 140, step: 1, def: 90 },
+  { key: "depth",  label: "Base depth",                   unit: "mm", min: 50, max: 160, step: 1, def: 90 },
+  { key: "slotOn", label: "Cable slot in front lip",      type: "bool", def: true },
+  { key: "slot",   label: "Cable slot width",             unit: "mm", min: 8, max: 30, step: 1, def: 14 }
+];
+const CLEARANCE = 1.0;      // mm, added to device thickness
+const MIN_LIP_SIDE = 12;    // mm of lip kept on each side of the slot
+const PLA_DENSITY = 1.24;   // g/cm^3
+const PRICE_PER_KG = 20;    // USD, assumption
+const DEG = Math.PI / 180;
+
+function defaults() { const p = {}; PARAMS.forEach(d => p[d.key] = d.def); return p; }
+
+/* ---------------- validation ---------------- */
+function validate(p) {
+  const errs = [];
+  for (const d of PARAMS) {
+    const v = p[d.key];
+    if (d.type === "bool") { if (typeof v !== "boolean") errs.push(d.label + " must be on or off."); continue; }
+    if (typeof v !== "number" || !isFinite(v)) { errs.push(d.label + " needs a number."); continue; }
+    if (v < d.min || v > d.max) errs.push(`${d.label} must be between ${d.min} and ${d.max} ${d.unit}.`);
+  }
+  if (errs.length) return errs;
+  const g = profilePoints(p);
+  const needDepth = Math.ceil(Math.max(g.TB[0], g.B[0] + 2) * 10) / 10;
+  if (needDepth > p.depth)
+    errs.push(`The back support leans past the back edge of the base (needs base depth of at least ${needDepth.toFixed(1)} mm). Increase base depth, or shorten the support or raise the angle.`);
+  const supportTop = p.support * Math.sin(p.angle * DEG);
+  if (p.lip > supportTop / 2)
+    errs.push(`The front lip (${p.lip} mm) is taller than half the back support height (${(supportTop / 2).toFixed(1)} mm), so it would cover the bottom of the screen. Lower the lip or lengthen the support.`);
+  if (p.slotOn && p.slot > p.width - 2 * MIN_LIP_SIDE)
+    errs.push(`A ${p.slot} mm cable slot leaves less than ${MIN_LIP_SIDE} mm of lip on each side of a ${p.width} mm wide stand. Narrow the slot or widen the stand.`);
+  return errs;
+}
+
+/* ---------------- profile (y = depth from front, z = up) ---------------- */
+function profilePoints(p) {
+  const th = p.angle * DEG, s = Math.sin(th), c = Math.cos(th);
+  const w = p.wall, t = p.wall, h = p.lip, D = p.depth, L = p.support;
+  const groove = (p.device + CLEARANCE) / s;
+  const A  = [w + groove, t];                         // front foot of back support
+  const B  = [A[0] + w / s, t];                       // rear foot (back face meets base top)
+  const TF = [A[0] + L * c, t + L * s];               // top front
+  const TB = [TF[0] + w * s, TF[1] - w * c];          // top back (perpendicular cut)
+  const P0 = [0, 0], P1 = [D, 0], P2 = [D, t];
+  const L0 = [w, t], L1 = [w, t + h], L2 = [0, t + h], L3 = [0, t];
+  return { P0, P1, P2, A, B, TF, TB, L0, L1, L2, L3, groove, t, w, h, D, L, th };
+}
+
+/* ---------------- mesh builder ---------------- */
+function buildMesh(p) {
+  const g = profilePoints(p);
+  const W = p.width;
+  const full  = [g.P0, g.P1, g.P2, g.B, g.TB, g.TF, g.A, g.L0, g.L1, g.L2, g.L3]; // CCW seen from +x
+  const nolip = [g.P0, g.P1, g.P2, g.B, g.TB, g.TF, g.A, g.L0, g.L3];
+  const capTris = [ // CCW triangulation of the full profile
+    [g.P0, g.P1, g.P2], [g.P0, g.P2, g.B], [g.P0, g.B, g.A], [g.P0, g.A, g.L0], [g.P0, g.L0, g.L3],
+    [g.B, g.TB, g.TF], [g.B, g.TF, g.A],
+    [g.L3, g.L0, g.L1], [g.L3, g.L1, g.L2]
+  ];
+  const lipQuad = [[g.L3, g.L0, g.L1], [g.L3, g.L1, g.L2]];
+  const tris = [];
+  const P = (x, q) => [x, q[0], q[1]];
+  const tri = (a, b, c) => tris.push(a, b, c);
+
+  let segs;
+  if (p.slotOn) {
+    const a = (W - p.slot) / 2, b = (W + p.slot) / 2;
+    segs = [[0, a, true], [a, b, false], [b, W, true]];
+  } else segs = [[0, W, true]];
+
+  for (const [x0, x1, lip] of segs) {
+    const loop = lip ? full : nolip;
+    for (let i = 0; i < loop.length; i++) {
+      const pa = loop[i], pb = loop[(i + 1) % loop.length];
+      tri(P(x0, pa), P(x0, pb), P(x1, pb));
+      tri(P(x0, pa), P(x1, pb), P(x1, pa));
+    }
+  }
+  for (const [a, b, c] of capTris) { tri(P(W, a), P(W, b), P(W, c)); tri(P(0, a), P(0, c), P(0, b)); }
+  if (p.slotOn) {
+    const xa = segs[0][1], xb = segs[1][1];
+    for (const [a, b, c] of lipQuad) { tri(P(xa, a), P(xa, b), P(xa, c)); tri(P(xb, a), P(xb, c), P(xb, b)); }
+  }
+  // pack
+  const n = tris.length / 3;
+  const pos = new Float64Array(tris.length * 3);
+  tris.forEach((v, i) => { pos[i * 3] = v[0]; pos[i * 3 + 1] = v[1]; pos[i * 3 + 2] = v[2]; });
+  return { pos, triCount: n, profile: g };
+}
+
+function meshStats(m) {
+  const pos = m.pos; let vol = 0;
+  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i += 9) {
+    const ax = pos[i], ay = pos[i+1], az = pos[i+2], bx = pos[i+3], by = pos[i+4], bz = pos[i+5], cx = pos[i+6], cy = pos[i+7], cz = pos[i+8];
+    vol += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+  }
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], pos[i+k]); mx[k] = Math.max(mx[k], pos[i+k]); }
+  return { volume: vol, min: mn, max: mx, size: [mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2]] };
+}
+
+function analyticVolume(p) {
+  const w = p.wall, t = p.wall, th = p.angle * DEG;
+  const area = p.depth * t + p.support * w - 0.5 * w * w / Math.tan(th) + w * p.lip;
+  return area * p.width - (p.slotOn ? w * p.lip * p.slot : 0);
+}
+
+function triNormal(pos, i) {
+  const ux = pos[i+3]-pos[i], uy = pos[i+4]-pos[i+1], uz = pos[i+5]-pos[i+2];
+  const vx = pos[i+6]-pos[i], vy = pos[i+7]-pos[i+1], vz = pos[i+8]-pos[i+2];
+  let nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx;
+  const l = Math.hypot(nx, ny, nz) || 1;
+  return [nx/l, ny/l, nz/l];
+}
+
+/* edge analysis: undirected use count + directed (orientation) duplicates */
+function edgeReport(m) {
+  const key = (i) => m.pos[i].toFixed(5) + "," + m.pos[i+1].toFixed(5) + "," + m.pos[i+2].toFixed(5);
+  const und = new Map(), dir = new Map();
+  for (let t = 0; t < m.triCount; t++) {
+    const ks = [key(t*9), key(t*9+3), key(t*9+6)];
+    for (let e = 0; e < 3; e++) {
+      const a = ks[e], b = ks[(e+1)%3];
+      const u = a < b ? a + "|" + b : b + "|" + a;
+      und.set(u, (und.get(u) || 0) + 1);
+      const d = a + ">" + b; dir.set(d, (dir.get(d) || 0) + 1);
+    }
+  }
+  let bad = 0, flipped = 0;
+  und.forEach(c => { if (c !== 2) bad++; });
+  dir.forEach(c => { if (c !== 1) flipped++; });
+  return { edges: und.size, nonManifold: bad, orientationErrors: flipped };
+}
+
+/* feature edges for rendering: edges whose two faces differ in normal */
+function featureEdges(m) {
+  const key = (x, y, z) => x.toFixed(4) + "," + y.toFixed(4) + "," + z.toFixed(4);
+  const map = new Map(), out = [];
+  for (let t = 0; t < m.triCount; t++) {
+    const i = t * 9, n = triNormal(m.pos, i);
+    for (let e = 0; e < 3; e++) {
+      const a = i + e * 3, b = i + ((e + 1) % 3) * 3;
+      const ka = key(m.pos[a], m.pos[a+1], m.pos[a+2]), kb = key(m.pos[b], m.pos[b+1], m.pos[b+2]);
+      const k = ka < kb ? ka + "|" + kb : kb + "|" + ka;
+      const prev = map.get(k);
+      if (!prev) map.set(k, { n, a: [m.pos[a], m.pos[a+1], m.pos[a+2]], b: [m.pos[b], m.pos[b+1], m.pos[b+2]] });
+      else prev.n2 = n;
+    }
+  }
+  map.forEach(v => {
+    const d = v.n2 ? v.n[0]*v.n2[0] + v.n[1]*v.n2[1] + v.n[2]*v.n2[2] : -1;
+    if (d < 0.985) out.push(...v.a, ...v.b);
+  });
+  return out;
+}
+
+/* ---------------- STL ---------------- */
+function toSTL(m) {
+  const buf = new ArrayBuffer(84 + 50 * m.triCount), dv = new DataView(buf);
+  const head = "Parametric phone stand - generated in browser";
+  for (let i = 0; i < 80; i++) dv.setUint8(i, i < head.length ? head.charCodeAt(i) : 32);
+  dv.setUint32(80, m.triCount, true);
+  let o = 84;
+  for (let t = 0; t < m.triCount; t++) {
+    const i = t * 9, n = triNormal(m.pos, i);
+    for (let k = 0; k < 3; k++) { dv.setFloat32(o, n[k], true); o += 4; }
+    for (let k = 0; k < 9; k++) { dv.setFloat32(o, m.pos[i + k], true); o += 4; }
+    dv.setUint16(o, 0, true); o += 2;
+  }
+  return buf;
+}
+
+/* ---------------- CadQuery ---------------- */
+function cadquery(p) {
+  const g = profilePoints(p);
+  const r = (v) => +v.toFixed(3);
+  const pt = (q) => `(${r(q[0])}, ${r(q[1])})`;
+  const pts = [g.P0, g.P1, g.P2, g.B, g.TB, g.TF, g.A, g.L0, g.L1, g.L2];
+  const lines = [
+    `# Parametric phone stand - generated for the current parameters`,
+    `# Units: mm.  X = width, Y = depth (front at Y=0), Z = up.`,
+    `import math`,
+    `import cadquery as cq`,
+    ``,
+    `device_t   = ${p.device}    # device thickness incl. case`,
+    `clearance  = ${CLEARANCE}`,
+    `angle_deg  = ${p.angle}     # viewing angle from the desk`,
+    `width      = ${p.width}`,
+    `wall       = ${p.wall}      # wall and base thickness`,
+    `lip_h      = ${p.lip}`,
+    `support_L  = ${p.support}`,
+    `base_D     = ${p.depth}`,
+    `slot_on    = ${p.slotOn ? "True" : "False"}`,
+    `slot_w     = ${p.slot}`,
+    ``,
+    `a = math.radians(angle_deg)`,
+    `groove = (device_t + clearance) / math.sin(a)   # = ${r(g.groove)}`,
+    `ax = wall + groove                              # front foot of back support`,
+    ``,
+    `# Side profile in the YZ plane (local x = Y, local y = Z)`,
+    `profile = [`,
+    `    (0, 0), (base_D, 0), (base_D, wall),`,
+    `    (ax + wall / math.sin(a), wall),                                   # rear foot`,
+    `    (ax + support_L * math.cos(a) + wall * math.sin(a),`,
+    `     wall + support_L * math.sin(a) - wall * math.cos(a)),             # top back`,
+    `    (ax + support_L * math.cos(a), wall + support_L * math.sin(a)),    # top front`,
+    `    (ax, wall),                                                        # front foot`,
+    `    (wall, wall), (wall, wall + lip_h), (0, wall + lip_h),`,
+    `]`,
+    `# Evaluates to: ${pts.map(pt).join(", ")}`,
+    ``,
+    `stand = cq.Workplane("YZ").polyline(profile).close().extrude(width)`,
+    ``,
+    `if slot_on:`,
+    `    cutter = (cq.Workplane("XY")`,
+    `              .box(slot_w, wall + 2, lip_h + 1, centered=(True, False, False))`,
+    `              .translate((width / 2, -1, wall)))`,
+    `    stand = stand.cut(cutter)`,
+    ``,
+    `# Expected solid volume: ${(analyticVolume(p) / 1000).toFixed(2)} cm^3`,
+    `cq.exporters.export(stand, "phone_stand.stl")`,
+  ];
+  return lines.join("\n");
+}
+
+/* ---------------- tiny WebGL renderer ---------------- */
+const M4 = {
+  persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2); return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0]; },
+  lookAt(e, c, u) {
+    let zx = e[0]-c[0], zy = e[1]-c[1], zz = e[2]-c[2]; let l = Math.hypot(zx,zy,zz); zx/=l; zy/=l; zz/=l;
+    let xx = u[1]*zz-u[2]*zy, xy = u[2]*zx-u[0]*zz, xz = u[0]*zy-u[1]*zx; l = Math.hypot(xx,xy,xz); xx/=l; xy/=l; xz/=l;
+    const yx = zy*xz-zz*xy, yy = zz*xx-zx*xz, yz = zx*xy-zy*xx;
+    return [xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1];
+  },
+  mul(a, b) { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k*4+r] * b[c*4+k]; o[c*4+r] = s; } return o; }
+};
+
+const Viewer = (() => {
+  const canvas = document.getElementById("view");
+  let gl = null;
+  try { gl = canvas.getContext("webgl", { antialias: true, preserveDrawingBuffer: true }); } catch (e) {}
+  if (!gl) { document.getElementById("glfail").style.display = "grid"; return { set() {}, ok: false }; }
+
+  const vs = `attribute vec3 p; attribute vec3 n; uniform mat4 mvp; varying vec3 vn; varying vec3 vp;
+    void main(){ vn = n; vp = p; gl_Position = mvp * vec4(p, 1.0); }`;
+  const fs = `precision mediump float; varying vec3 vn; varying vec3 vp; uniform vec3 eye; uniform int mode; uniform vec4 col;
+    void main(){
+      if (mode == 1) { gl_FragColor = col; return; }
+      vec3 N = normalize(vn);
+      vec3 L1 = normalize(vec3(-0.45, 0.85, 0.55)); vec3 L2 = normalize(vec3(0.7, 0.25, -0.6));
+      float d = max(dot(N, L1), 0.0) * 0.72 + max(dot(N, L2), 0.0) * 0.22 + 0.3;
+      vec3 V = normalize(eye - vp); float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+      vec3 ivory = vec3(0.925, 0.895, 0.82); vec3 gold = vec3(0.82, 0.67, 0.38);
+      vec3 base = mix(gold, ivory, 0.55 + 0.45 * N.y);
+      gl_FragColor = vec4(base * d + gold * rim * 0.35, 1.0);
+    }`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const loc = { p: gl.getAttribLocation(prog, "p"), n: gl.getAttribLocation(prog, "n"), mvp: gl.getUniformLocation(prog, "mvp"), eye: gl.getUniformLocation(prog, "eye"), mode: gl.getUniformLocation(prog, "mode"), col: gl.getUniformLocation(prog, "col") };
+  const bufs = { tp: gl.createBuffer(), tn: gl.createBuffer(), ep: gl.createBuffer(), gp: gl.createBuffer(), gb: gl.createBuffer() };
+  let triVerts = 0, edgeVerts = 0, gridVerts = 0, gridBoldVerts = 0;
+  let center = [0, 0, 0], radius = 100;
+  let yaw = -0.62, pitch = 0.42, zoom = 1;
+
+  // model (x,y,z) -> gl (x, z, -y): a proper rotation, keeps outward normals outward
+  const toGL = (x, y, z, out, o) => { out[o] = x; out[o+1] = z; out[o+2] = -y; };
+
+  function grid() {
+    const thin = [], bold = [], ext = 200;
+    for (let v = -ext; v <= ext; v += 10) {
+      const arr = (v % 50 === 0) ? bold : thin;
+      arr.push(v, 0, -ext, v, 0, ext, -ext, 0, v, ext, 0, v);
+    }
+    gridVerts = thin.length / 3; gridBoldVerts = bold.length / 3;
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.gp); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(thin), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.gb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bold), gl.STATIC_DRAW);
+  }
+  grid();
+
+  function set(m, stats) {
+    // centre the part on the grid origin, sitting on the ground (gl y = 0)
+    const cx = (stats.min[0] + stats.max[0]) / 2, cy = (stats.min[1] + stats.max[1]) / 2;
+    const n = m.triCount * 3, P = new Float32Array(n * 3), N = new Float32Array(n * 3);
+    for (let t = 0; t < m.triCount; t++) {
+      const i = t * 9, nn = triNormal(m.pos, i);
+      for (let k = 0; k < 3; k++) {
+        const o = i + k * 3;
+        toGL(m.pos[o] - cx, m.pos[o+1] - cy, m.pos[o+2], P, o);
+        toGL(nn[0], nn[1], nn[2], N, o);
+      }
+    }
+    triVerts = n;
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.tp); gl.bufferData(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.tn); gl.bufferData(gl.ARRAY_BUFFER, N, gl.DYNAMIC_DRAW);
+    const fe = featureEdges(m), E = new Float32Array(fe.length);
+    for (let i = 0; i < fe.length; i += 3) toGL(fe[i] - cx, fe[i+1] - cy, fe[i+2], E, i);
+    edgeVerts = fe.length / 3;
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.ep); gl.bufferData(gl.ARRAY_BUFFER, E, gl.DYNAMIC_DRAW);
+    center = [0, stats.size[2] * 0.42, 0];
+    radius = Math.max(60, Math.hypot(stats.size[0], stats.size[1], stats.size[2]) * 0.5);
+    draw();
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  }
+
+  let raf = 0;
+  function draw() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+  function render() {
+    resize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0.027, 0.051, 0.094, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const asp = canvas.width / canvas.height;
+    const fov = 38 * DEG;
+    const fit = radius / Math.sin(fov / 2) * (asp < 1 ? 1 / Math.max(asp, 0.55) : 1);
+    const dist = fit * 1.2 * zoom;
+    const eye = [center[0] + dist * Math.cos(pitch) * Math.sin(yaw), center[1] + dist * Math.sin(pitch), center[2] + dist * Math.cos(pitch) * Math.cos(yaw)];
+    const mvp = M4.mul(M4.persp(fov, asp, dist * 0.05, dist * 6), M4.lookAt(eye, center, [0, 1, 0]));
+    gl.uniformMatrix4fv(loc.mvp, false, new Float32Array(mvp));
+    gl.uniform3fv(loc.eye, eye);
+
+    // grid
+    gl.uniform1i(loc.mode, 1); gl.disableVertexAttribArray(loc.n); gl.vertexAttrib3f(loc.n, 0, 1, 0);
+    gl.enableVertexAttribArray(loc.p);
+    gl.depthMask(false);
+    gl.uniform4f(loc.col, 0.925, 0.906, 0.855, 0.07);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.gp); gl.vertexAttribPointer(loc.p, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.LINES, 0, gridVerts);
+    gl.uniform4f(loc.col, 0.925, 0.906, 0.855, 0.16);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.gb); gl.vertexAttribPointer(loc.p, 3, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.LINES, 0, gridBoldVerts);
+    gl.depthMask(true);
+
+    // solid
+    gl.uniform1i(loc.mode, 0);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.tp); gl.vertexAttribPointer(loc.p, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(loc.n);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.tn); gl.vertexAttribPointer(loc.n, 3, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, triVerts);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+
+    // feature edges
+    gl.uniform1i(loc.mode, 1); gl.disableVertexAttribArray(loc.n);
+    gl.uniform4f(loc.col, 0.62, 0.48, 0.24, 0.9);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs.ep); gl.vertexAttribPointer(loc.p, 3, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.LINES, 0, edgeVerts);
+  }
+
+  // orbit + zoom
+  const pts = new Map(); let pinch0 = 0, zoom0 = 1;
+  canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a[0]-b[0], a[1]-b[1]); zoom0 = zoom; } });
+  canvas.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) {
+      yaw -= (e.clientX - prev[0]) * 0.008;
+      pitch = Math.max(-0.15, Math.min(1.45, pitch + (e.clientY - prev[1]) * 0.008));
+    } else if (pts.size === 2 && pinch0) {
+      const [a, b] = [...pts.values()]; const d = Math.hypot(a[0]-b[0], a[1]-b[1]);
+      zoom = Math.max(0.4, Math.min(2.5, zoom0 * pinch0 / d));
+    }
+    draw();
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; };
+  canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+  canvas.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.4, Math.min(2.5, zoom * Math.exp(e.deltaY * 0.001))); draw(); }, { passive: false });
+  window.addEventListener("resize", draw);
+  return { set, ok: true };
+})();
+
+/* ---------------- UI ---------------- */
+const state = defaults();
+let current = null; // last valid { params, mesh, stats }
+const $ = (id) => document.getElementById(id);
+const inputs = {};
+
+function buildControls() {
+  const host = $("params");
+  for (const d of PARAMS) {
+    const el = document.createElement("div"); el.className = "param";
+    if (d.type === "bool") {
+      el.innerHTML = `<label class="toggle"><input type="checkbox" id="in-${d.key}"> ${d.label}</label><div class="sub">Lets a charging cable exit through the front.</div>`;
+      host.appendChild(el);
+      const cb = el.querySelector("input"); cb.checked = state[d.key];
+      cb.addEventListener("change", () => { state[d.key] = cb.checked; update(); });
+      inputs[d.key] = { cb };
+      continue;
+    }
+    el.innerHTML = `<div class="row"><label for="num-${d.key}">${d.label}</label><span class="num"><input type="number" id="num-${d.key}" min="${d.min}" max="${d.max}" step="${d.step}" inputmode="decimal">${d.unit}</span></div>
+      <input type="range" id="rng-${d.key}" min="${d.min}" max="${d.max}" step="${d.step}" aria-label="${d.label}">` + (d.sub ? `<div class="sub">${d.sub}</div>` : "");
+    host.appendChild(el);
+    const num = el.querySelector("input[type=number]"), rng = el.querySelector("input[type=range]");
+    num.value = state[d.key]; rng.value = state[d.key];
+    rng.addEventListener("input", () => { state[d.key] = +rng.value; num.value = rng.value; update(); });
+    num.addEventListener("input", () => {
+      const v = num.value.trim() === "" ? NaN : Number(num.value);
+      state[d.key] = v; if (isFinite(v)) rng.value = v; update();
+    });
+    inputs[d.key] = { num, rng };
+  }
+}
+
+function syncControls() {
+  for (const d of PARAMS) {
+    const i = inputs[d.key];
+    if (d.type === "bool") { i.cb.checked = state[d.key]; continue; }
+    i.num.value = state[d.key]; i.rng.value = state[d.key];
+    const v = state[d.key];
+    i.num.classList.toggle("bad", !(typeof v === "number" && isFinite(v) && v >= d.min && v <= d.max));
+  }
+  inputs.slot.rng.disabled = inputs.slot.num.disabled = !state.slotOn;
+}
+
+function fmt(v, d) { return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+
+function update() {
+  for (const d of PARAMS) if (d.type !== "bool") {
+    const v = state[d.key];
+    inputs[d.key].num.classList.toggle("bad", !(typeof v === "number" && isFinite(v) && v >= d.min && v <= d.max));
+  }
+  inputs.slot.rng.disabled = inputs.slot.num.disabled = !state.slotOn;
+  const errs = validate(state);
+  const msg = $("msg");
+  if (errs.length) {
+    msg.innerHTML = `<div style='margin-bottom:4px;color:var(--text)'>Can't build that. ${current ? "The model shows the last valid version." : ""}</div><ul>` + errs.map(e => `<li>${e}</li>`).join("") + "</ul>";
+    msg.classList.add("on");
+    $("dl").disabled = true; $("copy").disabled = true;
+    return;
+  }
+  msg.classList.remove("on"); $("dl").disabled = false; $("copy").disabled = false;
+  const params = { ...state };
+  const mesh = buildMesh(params), stats = meshStats(mesh);
+  current = { params, mesh, stats };
+  const s = stats.size;
+  $("s-bbox").innerHTML = `${fmt(s[0],0)}<small>&times;</small>${fmt(s[1],0)}<small>&times;</small>${fmt(s[2],0)} <small>mm</small>`;
+  const cm3 = stats.volume / 1000, grams = cm3 * PLA_DENSITY;
+  $("s-vol").innerHTML = `${fmt(cm3,1)} <small>cm&sup3;</small>`;
+  $("s-mass").innerHTML = `${fmt(grams,1)} <small>g</small>`;
+  $("s-cost").innerHTML = `$${fmt(grams / 1000 * PRICE_PER_KG, 2)}`;
+  $("s-tris").innerHTML = `${mesh.triCount} <small>tris</small>`;
+  $("cq").textContent = cadquery(params);
+  Viewer.set(mesh, stats);
+}
+
+$("dl").addEventListener("click", () => {
+  if (!current) return;
+  const blob = new Blob([toSTL(current.mesh)], { type: "model/stl" });
+  const a = document.createElement("a"); const p = current.params;
+  a.href = URL.createObjectURL(blob);
+  a.download = `phone-stand_w${p.width}_a${p.angle}_d${p.device}.stl`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  flash(`STL saved: ${current.mesh.triCount} triangles`);
+});
+$("copy").addEventListener("click", async () => {
+  const text = cadquery(current.params);
+  try { await navigator.clipboard.writeText(text); flash("CadQuery script copied"); }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
+    ta.remove();
+    if (ok) flash("CadQuery script copied"); else { $("cqbox").open = true; flash("Clipboard blocked; script shown below"); }
+  }
+});
+$("reset").addEventListener("click", () => { Object.assign(state, defaults()); syncControls(); update(); });
+let flashT = 0;
+function flash(t) { $("status").textContent = t; clearTimeout(flashT); flashT = setTimeout(() => $("status").textContent = "", 3500); }
+
+buildControls(); syncControls(); update();
+
+/* ---------------- ?test ---------------- */
+if (/[?&]test\b/.test(location.search)) {
+  const results = [];
+  const check = (name, ok, detail) => results.push({ name, ok: !!ok, detail: detail || "" });
+  const variants = [
+    ["defaults (slot on)", defaults()],
+    ["slot off", { ...defaults(), slotOn: false }],
+    ["min angle, thick device, wide", { ...defaults(), angle: 50, device: 16, width: 200, slot: 30, depth: 160, support: 140 }],
+    ["max angle, thin walls", { ...defaults(), angle: 80, wall: 2, device: 6, lip: 4, support: 40, depth: 50 }]
+  ];
+  for (const [name, p] of variants) {
+    const errs = validate(p);
+    check(`${name}: passes validation`, errs.length === 0, errs.join(" "));
+    if (errs.length) continue;
+    const m = buildMesh(p), er = edgeReport(m), st = meshStats(m);
+    check(`${name}: closed mesh (every edge shared by exactly 2 triangles)`, er.nonManifold === 0, `${er.edges} edges, ${er.nonManifold} bad`);
+    check(`${name}: consistent winding (no directed edge repeated)`, er.orientationErrors === 0, `${er.orientationErrors} repeated`);
+    const av = analyticVolume(p), rel = Math.abs(st.volume - av) / av;
+    check(`${name}: volume matches analytic formula (<0.01%)`, rel < 1e-4, `mesh ${st.volume.toFixed(2)} vs analytic ${av.toFixed(2)} mm³`);
+  }
+  const d = defaults(), m = buildMesh(d), st = meshStats(m), g = profilePoints(d);
+  const stl = toSTL(m), dv = new DataView(stl);
+  check("STL header triangle count = mesh triangles", dv.getUint32(80, true) === m.triCount, `${dv.getUint32(80, true)} vs ${m.triCount}`);
+  check("STL byte length = 84 + 50 × triangles", stl.byteLength === 84 + 50 * m.triCount, `${stl.byteLength} bytes`);
+  const n0 = [dv.getFloat32(84, true), dv.getFloat32(88, true), dv.getFloat32(92, true)];
+  check("STL normals are unit length", Math.abs(Math.hypot(...n0) - 1) < 1e-5);
+  const expH = Math.max(g.TF[1], g.L1[1]);
+  check("bounding box = width × depth × support top", Math.abs(st.size[0] - d.width) < 1e-9 && Math.abs(st.size[1] - d.depth) < 1e-9 && Math.abs(st.size[2] - expH) < 1e-9, st.size.map(v => v.toFixed(2)).join(" × "));
+  const bad = [
+    ["base too shallow for the support", { ...d, depth: 50, support: 140, angle: 50 }],
+    ["slot wider than stand allows", { ...d, width: 50, slot: 30 }],
+    ["lip taller than support", { ...d, lip: 20, support: 40, angle: 50 }],
+    ["wall thickness 0", { ...d, wall: 0 }],
+    ["angle out of range (95°)", { ...d, angle: 95 }],
+    ["empty / NaN input", { ...d, width: NaN }]
+  ];
+  for (const [name, p] of bad) { const e = validate(p); check(`rejects: ${name}`, e.length > 0, e[0] || "accepted!"); }
+  const cq = cadquery(d);
+  check("CadQuery script carries the same dimensions", cq.includes(`width      = ${d.width}`) && cq.includes(`base_D     = ${d.depth}`) && cq.includes(".extrude(width)") && cq.includes(`${(analyticVolume(d) / 1000).toFixed(2)} cm^3`));
+  // UI path: a bad value disables downloads and keeps the last valid mesh
+  const before = current.mesh.triCount;
+  state.depth = 50; state.support = 140; state.angle = 50; update();
+  const blocked = $("dl").disabled && $("msg").classList.contains("on") && current.mesh.triCount === before;
+  Object.assign(state, defaults()); syncControls(); update();
+  check("UI blocks download and shows a message on bad input", blocked && !$("dl").disabled);
+
+  const pass = results.filter(r => r.ok).length, all = results.length, ok = pass === all;
+  document.title = `${ok ? "PASS" : "FAIL"} ${pass}/${all} · Parametric Phone Stand`;
+  const out = $("testout");
+  out.textContent = `${ok ? "PASS" : "FAIL"} ${pass}/${all}\n\n` + results.map(r => `${r.ok ? "PASS" : "FAIL"}  ${r.name}${r.detail ? "  [" + r.detail + "]" : ""}`).join("\n");
+  out.classList.add("on");
+}
+</script>
+</body>
+</html>
